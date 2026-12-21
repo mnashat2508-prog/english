@@ -41,9 +41,9 @@
     ((d.read && d.read.qs) || []).forEach(function (q, i) { shuffleQ(q, 'r' + d.d + ':' + i + ':' + q.q); });
     (d.listen.qs || []).forEach(function (q, i) { shuffleQ(q, 'l' + d.d + ':' + i + ':' + q.q); });
   });
-  if (window.PLACEMENT) {
+  if (window.PLACEMENT && window.PLACEMENT.sections) {
     window.PLACEMENT.sections.forEach(function (sec, si) {
-      sec.items.forEach(function (q, i) { shuffleQ(q, 'p' + si + ':' + i + ':' + q.q); });
+      (sec.items || []).forEach(function (q, i) { shuffleQ(q, 'p' + si + ':' + i + ':' + q.q); });
     });
   }
   function daySig(day) {
@@ -952,6 +952,8 @@
     UI.header();
     if (!EN.state.introSeen) { EN.state.view = v = { screen: 'intro' }; }
     else if (!EN.state.placed && v.screen !== 'result') { EN.state.view = v = { screen: 'placement' }; }
+    /* a saved view of intro/placement is stale once they are behind him */
+    else if (v.screen === 'intro' || v.screen === 'placement') { EN.state.view = v = { screen: 'home' }; }
     if (v.screen === 'intro') app.innerHTML = UI.introHtml();
     else if (v.screen === 'placement') app.innerHTML = UI.placeHtml();
     else if (v.screen === 'checkpoint' && UI.checkpointHtml) app.innerHTML = UI.checkpointHtml();
@@ -1006,8 +1008,9 @@
     if (t.closest('#langBtn')) { UI.setLang(UI.lang === 'en' ? 'ar' : 'en'); render(); return; }
 
     if (t.closest('[data-intro]')) {
-      EN.state.introSeen = true; EN.save();
+      EN.state.introSeen = true;
       UI.go(EN.state.placed ? 'home' : 'placement');
+      EN.save();
       return;
     }
 
