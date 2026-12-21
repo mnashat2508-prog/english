@@ -1,6 +1,6 @@
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 1, lvl: "A0", theme: "التعريف بنفسك", themeEn: "Introducing yourself",
+  d: 1, lvl: "A1.1", theme: "التعريف بنفسك", themeEn: "Introducing yourself",
   listen: {
     title: "First day at the office",
     note: "الجمل قصيرة وسريعة. اسمع مرة من غير نص، وركّز على الاسم والأرقام بس.",
@@ -36,13 +36,13 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     ]
   },
   quiz: [
-    { q: "Choose the correct sentence.", o: ["I work as a developer.", "I work like a developer.", "I working as developer."], a: 0 },
+    { q: "I work ___ a developer. (my job)", o: ["as", "like", "how"], a: 0 },
     { q: "The meeting is ___ Thursday.", o: ["in", "on", "at"], a: 1 },
     { q: "You meet someone for the first time. You say:", o: ["See you later", "Nice to meet you", "How old are you"], a: 1 }
   ]
 },
 {
-  d: 2, lvl: "A0", theme: "ساكن فين وبتروح الشغل إزاي", themeEn: "Where you live and how you get to work",
+  d: 2, lvl: "A1.1", theme: "ساكن فين وبتروح الشغل إزاي", themeEn: "Where you live and how you get to work",
   listen: {
     title: "The commute",
     note: "ركّز على الأرقام والمسافات. مرة من غير نص، ومرة بالنص.",
@@ -84,7 +84,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 3, lvl: "A0", theme: "الأرقام والتواريخ والتليفون", themeEn: "Numbers, dates and phone numbers",
+  d: 3, lvl: "A1.1", theme: "الأرقام والتواريخ والتليفون", themeEn: "Numbers, dates and phone numbers",
   listen: {
     title: "Dates and numbers",
     note: "الأرقام أصعب حاجة في الاستماع. اسمع مرتين وانت بتكتب اللي تسمعه.",
@@ -126,7 +126,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 4, lvl: "A0", theme: "شغلك الحالي (المضارع البسيط)", themeEn: "Your job - present simple",
+  d: 4, lvl: "A1.1", theme: "شغلك الحالي (المضارع البسيط)", themeEn: "Your job - present simple",
   listen: {
     title: "What I do at work",
     note: "دي جمل قصيرة بسرعة طبيعية. اسمع وانت بتحاول تمسك الفعل في كل جملة.",
@@ -163,12 +163,12 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   },
   quiz: [
     { q: "She ___ at nine every day.", o: ["start", "starts", "starting"], a: 1 },
-    { q: "My team ___ four developers.", o: ["have", "has", "having"], a: 1 },
+    { q: "This project ___ four phases.", o: ["have", "has", "having"], a: 1 },
     { q: "Choose the correct question.", o: ["What you do?", "What do you do?", "What does you do?"], a: 1 }
   ]
 },
 {
-  d: 5, lvl: "A0", theme: "الروتين اليومي", themeEn: "Your daily routine",
+  d: 5, lvl: "A1.2", theme: "الروتين اليومي", themeEn: "Your daily routine",
   listen: {
     title: "A normal day",
     note: "اسمع وحدد الأفعال اللي بتتكرر. دي أهم كلمات الروتين.",
@@ -212,7 +212,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 6, lvl: "A0", theme: "الوقت والمواعيد", themeEn: "Time and appointments",
+  d: 6, lvl: "A1.2", theme: "الوقت والمواعيد", themeEn: "Time and appointments",
   listen: {
     title: "Rescheduling a meeting",
     note: "دي محادثة شغل حقيقية. اسمع مين بيتكلم ومين بيأجل الاجتماع.",
@@ -254,7 +254,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 7, lvl: "A0", theme: "أقدر أعمل إيه (Can / Can't)", themeEn: "Skills - can and can't",
+  d: 7, lvl: "A1.2", theme: "أقدر أعمل إيه (Can / Can't)", themeEn: "Skills - can and can't",
   listen: {
     title: "Talking about skills",
     note: "ركّز على can و can't. النفي أسرع في الكلام، فخد بالك.",
@@ -296,7 +296,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 8, lvl: "A1", theme: "الماضي: شغلي اللي فات", themeEn: "Past simple - your last job",
+  d: 8, lvl: "A1.2", theme: "الماضي: شغلي اللي فات", themeEn: "Past simple - your last job",
   listen: {
     title: "My last job",
     note: "دي أسرع شوية. الأفعال في الماضي هي المفتاح.",
@@ -333,12 +333,12 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   },
   quiz: [
     { q: "I ___ three systems last year.", o: ["build", "built", "building"], a: 1 },
-    { q: "The team ___ small.", o: ["was", "were", "is"], a: 0 },
+    { q: "The team ___ small last year.", o: ["was", "were", "is"], a: 0 },
     { q: "My notice period ___ one week.", o: ["is", "are", "have"], a: 0 }
   ]
 },
 {
-  d: 9, lvl: "A1", theme: "التعليم والجامعة", themeEn: "Education and university",
+  d: 9, lvl: "A2.1", theme: "التعليم والجامعة", themeEn: "Education and university",
   listen: {
     title: "My degree",
     note: "اسمع للمرة الأولى وبعدين اكتب اللي فهمته في سطر.",
@@ -376,11 +376,11 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   quiz: [
     { q: "I ___ from Zagazig University in 2025.", o: ["graduate", "graduated", "graduating"], a: 1 },
     { q: "My degree is ___ computer engineering.", o: ["in", "on", "at"], a: 0 },
-    { q: "Choose the correct one:", o: ["I did a training course.", "I made a training course.", "I took a training course."], a: 2 }
+    { q: "Which is correct?", o: ["I taked a BIM course last year.", "I took a BIM course last year.", "I took a course of BIM last year."], a: 1 }
   ]
 },
 {
-  d: 10, lvl: "A1", theme: "الـ Tech stack بتاعك", themeEn: "Your tech stack",
+  d: 10, lvl: "A2.1", theme: "الـ Tech stack بتاعك", themeEn: "Your tech stack",
   listen: {
     title: "Explaining a stack",
     note: "كلمات تقنية كتير. متحاولش تفهم كل كلمة، امسك الشكل العام.",
@@ -424,7 +424,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 11, lvl: "A1", theme: "تسأل أسئلة", themeEn: "Asking questions",
+  d: 11, lvl: "A2.1", theme: "تسأل أسئلة", themeEn: "Asking questions",
   listen: {
     title: "Questions in a meeting",
     note: "في السؤال الصوت بيرتفع في الآخر. اسمع اللحن مش الكلمات بس.",
@@ -466,7 +466,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 12, lvl: "A1", theme: "على التليفون", themeEn: "On the phone",
+  d: 12, lvl: "A2.1", theme: "على التليفون", themeEn: "On the phone",
   listen: {
     title: "A bad phone line",
     note: "المكالمات أصعب من الفيديو. اسمع مرة واحدة بس وحاول تجمع المعنى.",
@@ -508,7 +508,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 13, lvl: "A1", theme: "الإيميل واللباقة", themeEn: "Email and polite phrases",
+  d: 13, lvl: "A2.2", theme: "الإيميل واللباقة", themeEn: "Email and polite phrases",
   listen: {
     title: "A short professional email",
     note: "ده إيميل بيتقري بصوت عالي. اسمع ترتيب الجمل.",
@@ -550,7 +550,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 14, lvl: "A1", theme: "تحكي عن مهمة عملتها", themeEn: "Describing a task you did",
+  d: 14, lvl: "A2.2", theme: "تحكي عن مهمة عملتها", themeEn: "Describing a task you did",
   listen: {
     title: "A feature I built",
     note: "دي إجابة انترفيو نموذجية. لاحظ الترتيب: المشكلة، الحل، النتيجة.",
@@ -593,7 +593,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 15, lvl: "A2", theme: "عرّفني بنفسك (الإجابة الكبيرة)", themeEn: "Tell me about yourself",
+  d: 15, lvl: "A2.2", theme: "عرّفني بنفسك (الإجابة الكبيرة)", themeEn: "Tell me about yourself",
   listen: {
     title: "A strong 90-second answer",
     note: "دي أطول شوية. اسمع مرة، وبعدين حاول تقولها بأسلوبك.",
@@ -637,7 +637,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 16, lvl: "A2", theme: "ليه الشركة دي؟", themeEn: "Why this company?",
+  d: 16, lvl: "A2.2", theme: "ليه الشركة دي؟", themeEn: "Why this company?",
   listen: {
     title: "Researching the company",
     note: "لاحظ الكلمات اللي بتوصف الشركة. دي اللي هتستخدمها في إجابتك.",
@@ -679,7 +679,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 17, lvl: "A2", theme: "نقاط قوتك وضعفك", themeEn: "Strengths and weaknesses",
+  d: 17, lvl: "B1.1", theme: "نقاط قوتك وضعفك", themeEn: "Strengths and weaknesses",
   listen: {
     title: "A real weakness answer",
     note: "ده سؤال بيتكرر. اسمع إزاي الشخص اعترف بحاجة وحقيقية وإزاي بيحلها.",
@@ -721,7 +721,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 18, lvl: "A2", theme: "مشكلة وحل (Bug)", themeEn: "Explaining a problem and a fix",
+  d: 18, lvl: "B1.1", theme: "مشكلة وحل (Bug)", themeEn: "Explaining a problem and a fix",
   listen: {
     title: "Debugging out loud",
     note: "اسمع ترتيب الكلام: الأعراض، السبب، الحل، والدرس.",
@@ -763,7 +763,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 19, lvl: "A2", theme: "تحديث الفريق (Standup)", themeEn: "The daily stand-up",
+  d: 19, lvl: "B1.1", theme: "تحديث الفريق (Standup)", themeEn: "The daily stand-up",
   listen: {
     title: "A 45-second update",
     note: "ده أسرع نص لحد دلوقتي. اسمع مرة واحدة وحاول تلخص في ٣ نقط.",
@@ -800,13 +800,13 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     ]
   },
   quiz: [
-    { q: "I'm waiting ___ the test keys.", o: ["for", "on", "to"], a: 0 },
+    { q: "I'm waiting ___ the test keys.", o: ["for", "at", "of"], a: 0 },
     { q: "The task is ___ progress.", o: ["in", "on", "at"], a: 0 },
     { q: "We are two days ___ schedule.", o: ["behind", "after", "late"], a: 0 }
   ]
 },
 {
-  d: 20, lvl: "A2", theme: "كهربا: أساسيات التوزيع", themeEn: "Electrical: power distribution basics",
+  d: 20, lvl: "B1.1", theme: "كهربا: أساسيات التوزيع", themeEn: "Electrical: power distribution basics",
   listen: {
     title: "From the transformer to the socket",
     note: "ده نص تقني في مجالك. اسمع مرة، وبعدين افتح النص واقرأ بصوت عالي.",
@@ -851,7 +851,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 21, lvl: "A2", theme: "كهربا: المكتب الفني والمستندات", themeEn: "Electrical: technical office and drawings",
+  d: 21, lvl: "B1.2", theme: "كهربا: المكتب الفني والمستندات", themeEn: "Electrical: technical office and drawings",
   listen: {
     title: "What the technical office does",
     note: "نص تقني تاني. ركّز على أسماء المستندات.",
@@ -893,7 +893,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 22, lvl: "B1", theme: "طريقة STAR للأسئلة السلوكية", themeEn: "STAR answers",
+  d: 22, lvl: "B1.2", theme: "طريقة STAR للأسئلة السلوكية", themeEn: "STAR answers",
   listen: {
     title: "A STAR answer in action",
     note: "لاحظ الأربع أجزاء: الموقف، المهمة، الفعل، النتيجة.",
@@ -914,8 +914,8 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ],
   speak: { en: "Answer a behavioural question with STAR: tell me about a time you handled a deadline under pressure.", ar: "جاوب بطريقة STAR: احكي عن مرة اتعاملت مع موعد نهائي تحت ضغط. ٩٠ ثانية.", sec: 90 },
   vocab: [
-    { en: "ownership", ar: "تحمّل المسؤولية", ex: "She takes ownership of the whole module." },
-    { en: "take over", ar: "يتولى المسؤولية", ex: "He took over the project in March." },
+    { en: "ownership", ar: "ملكية الشغل / تحمّل مسؤوليته", ex: "She takes ownership of the whole module." },
+    { en: "take over", ar: "يستلم الشغل من حد تاني", ex: "He took over the project in March." },
     { en: "under pressure", ar: "تحت ضغط", ex: "We worked under pressure for a week." },
     { en: "deliver", ar: "يسلّم الشغل", ex: "We delivered the first version on time." },
     { en: "outcome", ar: "النتيجة النهائية", ex: "The outcome was better than expected." }
@@ -936,7 +936,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 23, lvl: "B1", theme: "لما مش فاهم", themeEn: "When you don't understand",
+  d: 23, lvl: "B1.2", theme: "لما مش فاهم", themeEn: "When you don't understand",
   listen: {
     title: "Slowing the interviewer down",
     note: "ده أهم تمرين عملي. اسمع الجمل دي واحفظها زي ما هي.",
@@ -967,7 +967,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     title: "Asking is a skill",
     text: "In an interview, silence is worse than a question. If you guess and answer the wrong question, you lose points twice. If you ask for clarification, you lose nothing and you look careful. Native speakers expect it: interviews are noisy, accents differ, and lines break. Learn four phrases and use them without apologising three times. One sorry, then the question, then the answer.",
     qs: [
-      { q: "What is worse than a question?", o: ["Silence", "A wrong guess", "A short answer"], a: 1 },
+      { q: "According to the text, what is worse than asking a question?", o: ["Silence", "A small mistake", "A slow answer"], a: 0 },
       { q: "How many times should you apologise?", o: ["Once", "Three times", "Never"], a: 0 },
       { q: "Asking for clarification makes you look:", o: ["careful", "weak", "slow"], a: 0 }
     ]
@@ -979,7 +979,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 24, lvl: "B1", theme: "الكلام المتصل والاختصارات", themeEn: "Connected speech and reductions",
+  d: 24, lvl: "B1.2", theme: "الكلام المتصل والاختصارات", themeEn: "Connected speech and reductions",
   listen: {
     title: "How natives really speak",
     note: "ده أصعب نص. الكلمات بتلتصق. اسمع مرة عادي، ومرة بطيء، وبعدين شوف النص.",
@@ -1022,7 +1022,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 25, lvl: "B1", theme: "المرتب ومدة الإخطار", themeEn: "Salary and notice period",
+  d: 25, lvl: "B1.3", theme: "المرتب ومدة الإخطار", themeEn: "Salary and notice period",
   listen: {
     title: "A salary conversation",
     note: "اسمع الأرقام والصيغة المؤدبة. متتكلمش عن رقم قبل ما تسأل عن النطاق.",
@@ -1067,7 +1067,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 26, lvl: "B1", theme: "تشرح عملية خطوة بخطوة", themeEn: "Describing a process",
+  d: 26, lvl: "B1.3", theme: "تشرح عملية خطوة بخطوة", themeEn: "Describing a process",
   listen: {
     title: "How we release a version",
     note: "نص فيه ترتيب. اسمع واكتب الخطوات بالأرقام.",
@@ -1105,12 +1105,12 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   },
   quiz: [
     { q: "___ that is done, we deploy.", o: ["Once", "When done", "After of"], a: 0 },
-    { q: "This ___ that nothing breaks.", o: ["ensures", "insures", "assures you"], a: 0 },
+    { q: "This ___ that nothing breaks.", o: ["ensures", "insure", "insures"], a: 0 },
     { q: "The correct order word:", o: ["Finally", "Endly", "At final"], a: 0 }
   ]
 },
 {
-  d: 27, lvl: "B1", theme: "لما مش عارف الإجابة", themeEn: "When you don't know the answer",
+  d: 27, lvl: "B1.3", theme: "لما مش عارف الإجابة", themeEn: "When you don't know the answer",
   listen: {
     title: "Thinking out loud",
     note: "اسمع إزاي الشخص كسب وقت من غير ما يكذب.",
@@ -1153,7 +1153,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 28, lvl: "B1", theme: "الانترفيو الجماعي والكلام الصغير", themeEn: "Panel interviews and small talk",
+  d: 28, lvl: "B1.3", theme: "الانترفيو الجماعي والكلام الصغير", themeEn: "Panel interviews and small talk",
   listen: {
     title: "Small talk before the interview",
     note: "الكلام الصغير بيبدأ الانترفيو. اسمع الأسئلة القصيرة.",
@@ -1196,7 +1196,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 29, lvl: "B1", theme: "انترفيو تقني: فرونت إند", themeEn: "Technical interview: front end",
+  d: 29, lvl: "B2.1", theme: "انترفيو تقني: فرونت إند", themeEn: "Technical interview: front end",
   listen: {
     title: "A technical answer with structure",
     note: "ده انترفيو تقني حقيقي. لاحظ إن الإجابة بتبدأ بالتعريف وبعدين مثال.",
@@ -1239,7 +1239,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 30, lvl: "B1", theme: "المراجعة النهائية: الانترفيو كامل", themeEn: "Final review: the full interview",
+  d: 30, lvl: "B2.1", theme: "المراجعة النهائية: الانترفيو كامل", themeEn: "Final review: the full interview",
   listen: {
     title: "A complete interview answer",
     note: "آخر نص. اسمعه كامل من غير نص، وبعدين قول نسختك.",
@@ -1284,7 +1284,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 31, lvl: "B2", theme: "التفاوض والتعامل مع الاعتراض", themeEn: "Negotiation and pushback",
+  d: 31, lvl: "B2.1", theme: "التفاوض والتعامل مع الاعتراض", themeEn: "Negotiation and pushback",
   listen: {
     title: "Holding your position politely",
     note: "B2: اسمع إزاي الشخص رفض فكرة من غير ما يحرج حد.",
@@ -1324,7 +1324,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 32, lvl: "B2", theme: "تعتذر عن تأخير", themeEn: "Apologising for a delay",
+  d: 32, lvl: "B2.1", theme: "تعتذر عن تأخير", themeEn: "Apologising for a delay",
   listen: {
     title: "A delay, explained properly",
     note: "لاحظ الترتيب: اعتذار قصير، سبب، أثر، خطة.",
@@ -1364,7 +1364,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 33, lvl: "B2", theme: "تقديم تقني في اجتماع", themeEn: "Presenting technical work",
+  d: 33, lvl: "B2.2", theme: "تقديم تقني في اجتماع", themeEn: "Presenting technical work",
   listen: {
     title: "A design review",
     note: "B2: نص فيه أرقام ومصطلحات. اسمع الأرقام بالذات.",
@@ -1404,7 +1404,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 34, lvl: "B2", theme: "تغيير المجال في الانترفيو", themeEn: "Changing fields - the hard question",
+  d: 34, lvl: "B2.2", theme: "تغيير المجال في الانترفيو", themeEn: "Changing fields - the hard question",
   listen: {
     title: "Why software to electrical",
     note: "B2: إجابة فيها تبرير منطقي. اسمع الحجة.",
@@ -1444,7 +1444,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ]
 },
 {
-  d: 35, lvl: "B2", theme: "تعبيرات وأفعال مركبة في الشغل", themeEn: "Phrasal verbs at work",
+  d: 35, lvl: "B2.2", theme: "تعبيرات وأفعال مركبة في الشغل", themeEn: "Phrasal verbs at work",
   listen: {
     title: "Office talk",
     note: "B2: أفعال مركبة كتير. امسك المعنى من السياق.",
@@ -1470,7 +1470,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ],
   read: {
     title: "Why phrasal verbs matter",
-    text: "Native speakers use phrasal verbs constantly, and the meaning is rarely the sum of the parts. Put off is not put. Look into is not look. You do not need hundreds: forty common ones cover most office talk. Learn them in sentences from your own work, not in lists. When you hear one you do not know, write the whole sentence down and ask later.",
+    text: "Native speakers use phrasal verbs constantly, and the meaning is rarely the sum of the parts. Put off is not put; it means to move something to a later time. Look into is not look; it means to investigate. You do not need hundreds: forty common ones cover most office talk. Learn them in sentences from your own work, not in lists. When you hear one you do not know, write the whole sentence down and ask later.",
     qs: [
       { q: "What does put off mean?", o: ["Postpone", "Put down", "Cancel"], a: 0 },
       { q: "How many phrasal verbs cover most office talk?", o: ["About forty", "About five hundred", "All of them"], a: 0 },
@@ -1486,7 +1486,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 ]);
 window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
 {
-  d: 36, lvl: "C1", theme: "الرأي المتوازن والتحفظ اللغوي", themeEn: "Nuanced opinions and hedging",
+  d: 36, lvl: "B2.2", theme: "الرأي المتوازن والتحفظ اللغوي", themeEn: "Nuanced opinions and hedging",
   listen: {
     title: "A balanced opinion",
     note: "C1: لاحظ الكلمات اللي بتخفف الحكم: tends to, arguably, to some extent.",
@@ -1693,7 +1693,7 @@ window.LISTEN_QS = {
     { q: "How many people are in the team?", o: ["Five", "Four", "Nine"], a: 0 }],
 3: [{ q: "When is the interview?", o: ["Sunday at ten thirty", "Sunday at ten thirteen", "Saturday at ten thirty"], a: 0 },
     { q: "When did the last project start?", o: ["The third of March", "The thirtieth of March", "The third of May"], a: 0 }],
-4: [{ q: "What does he build the front end with?", o: ["Angular", "React", "Vue"], a: 0 },
+4: [{ q: "Which framework does he build with?", o: ["Angular", "React", "Vue"], a: 0 },
     { q: "What time is the short meeting?", o: ["At nine", "At ten", "At six"], a: 1 }],
 5: [{ q: "What does he do before breakfast?", o: ["Checks email", "Goes to the gym", "Reads a book"], a: 0 },
     { q: "What time does he take a break?", o: ["At one", "At six", "At nine"], a: 0 }],
@@ -1746,5 +1746,25 @@ window.LISTEN_QS = {
 29: [{ q: "Where does a component get its data from?", o: ["A service", "The HTML file", "The database directly"], a: 0 },
      { q: "Why does the page stay fast?", o: ["Angular updates only the changed part", "The data is small", "They use no images"], a: 0 }],
 30: [{ q: "How long does he want to stay and grow?", o: ["At least three years", "One year", "Six months"], a: 0 },
-     { q: "What does he say he brings?", o: ["Speed of learning and finishing", "A big network", "Ten years of experience"], a: 0 }]
+     { q: "What does he say he brings?", o: ["Speed of learning and finishing", "A big network", "Ten years of experience"], a: 0 }],
+31: [{ q: "What does he think is not realistic?", o: ["The budget", "The timeline", "The team size"], a: 1 },
+     { q: "What does he suggest they do?", o: ["Keep the date and cut one feature", "Compress testing into two days", "Move the release date"], a: 0 }],
+32: [{ q: "Why was the submittal delayed?", o: ["The consultant sent comments on the drawings", "The team was on holiday", "The client changed the scope"], a: 0 },
+     { q: "What did he send to protect the programme?", o: ["The revised drawings", "The panel schedule", "The invoice", "The minutes"], a: 1 }],
+33: [{ q: "What is the demand after diversity?", o: ["About two hundred and fifty kilowatts", "About one hundred and twenty kilowatts", "About eighty kilowatts"], a: 2 },
+     { q: "Which feeder is the longest?", o: ["The workshop", "The ground floor", "The roof"], a: 0 }],
+34: [{ q: "Why does he want to leave software?", o: ["He dislikes programming", "The hours are too long", "He wants to build physical things"], a: 2 },
+     { q: "What does he say about his software background?", o: ["It is not wasted", "It is too short to count", "It is a problem for him"], a: 0 }],
+35: [{ q: "What is the supplier doing?", o: ["Raising the price", "Putting off the delivery", "Cancelling the order"], a: 1 },
+     { q: "What will he do about the permit?", o: ["Ask the client to send it", "Look into it and reply by the end of the day", "Cancel the installation"], a: 1 }],
+36: [{ q: "Which parts of the job does automation remove first?", o: ["The boring parts", "The interesting parts", "The best-paid parts"], a: 0 },
+     { q: "Which engineers does he think will be replaced last?", o: ["The fastest ones", "The oldest ones", "The ones who write clearly"], a: 2 }],
+37: [{ q: "What are they dropping to January?", o: ["The November release", "The reporting module", "The revised drawings"], a: 1 },
+     { q: "Who will confirm the revised drawings?", o: ["Sara", "The client", "The second tester"], a: 0 }],
+38: [{ q: "What are the tools NOT doing?", o: ["Drafting", "Checking clashes", "Taking responsibility"], a: 2 },
+     { q: "Which skill is gaining value fastest?", o: ["Drafting speed", "Judgement", "Software knowledge"], a: 1 }],
+39: [{ q: "What does he offer if they worry about site experience?", o: ["A lower salary", "A longer contract", "A three-month trial with clear targets"], a: 2 },
+     { q: "What extra value does he mention?", o: ["He can automate half of their reporting", "He can manage the team", "He can design lighting"], a: 0 }],
+40: [{ q: "What does he want to own in the second half of the year?", o: ["The whole department", "The documentation team", "A small package end to end"], a: 2 },
+     { q: "What is his longer-term goal?", o: ["To become a manager", "To take a client meeting alone and come back with a clear scope", "To move abroad"], a: 1 }]
 };

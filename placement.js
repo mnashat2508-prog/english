@@ -4,7 +4,7 @@ window.PLACEMENT = {
   minutes: 12,
   sections: [
     {
-      id: "grammar", name: "القواعد", icon: "✅", line: "من المضارع البسيط لحد الجمل الشرطية المتقدمة",
+      id: "grammar", name: "القواعد", nameEn: "Grammar", icon: "✅", line: "من المضارع البسيط لحد الجمل الشرطية المتقدمة",
       items: [
         { q: "She ___ to work by bus every day.", o: ["go", "goes", "going"], a: 1 },
         { q: "They ___ the project last week.", o: ["finish", "finished", "have finish"], a: 1 },
@@ -19,7 +19,7 @@ window.PLACEMENT = {
       ]
     },
     {
-      id: "vocab", name: "المفردات", icon: "🔧", line: "كلمات الشغل والمصطلحات التقنية",
+      id: "vocab", name: "المفردات", nameEn: "Vocabulary", icon: "🔧", line: "كلمات الشغل والمصطلحات التقنية",
       items: [
         { q: "A meeting that is postponed is ___.", o: ["cancelled", "moved to a later time", "shortened"], a: 1 },
         { q: "The ___ lists how much cable and how many fittings the job needs.", o: ["bill of quantities", "load schedule", "shop drawing"], a: 0 },
@@ -30,7 +30,7 @@ window.PLACEMENT = {
       ]
     },
     {
-      id: "reading", name: "القراءة", icon: "📖", line: "نص تقني قصير وأسئلة عليه",
+      id: "reading", name: "القراءة", nameEn: "Reading", icon: "📖", line: "نص تقني قصير وأسئلة عليه",
       passage: "Cable sizing is not only about current. You start with the load current from the load schedule, then choose a cable that carries it with a safety margin. Next you check the voltage drop over the actual length: a long run can fail even when the current is correct. Finally you check the breaker setting so that the cable is protected. If any of the three checks fails, you go up one cable size and repeat. Most site arguments about cable size come from skipping the second check.",
       items: [
         { q: "What do you start with?", o: ["The cable colour", "The load current", "The panel size"], a: 1 },
@@ -40,7 +40,7 @@ window.PLACEMENT = {
       ]
     },
     {
-      id: "listening", name: "الاستماع", icon: "🎧", line: "تسمع جمل بسرعة طبيعية وتجاوب — مرة واحدة كفاية",
+      id: "listening", name: "الاستماع", nameEn: "Listening", icon: "🎧", line: "تسمع جمل بسرعة طبيعية وتجاوب — مرة واحدة كفاية",
       items: [
         { say: "The interview is on Sunday at ten thirty, and please arrive ten minutes early.", q: "When is the interview?", o: ["Sunday at ten thirty", "Sunday at ten thirteen", "Saturday at ten thirty"], a: 0 },
         { say: "I can read drawings and use DIALux, but I cannot use Revit yet.", q: "Which tool can he not use yet?", o: ["DIALux", "Revit", "AutoCAD"], a: 1 },
@@ -50,10 +50,38 @@ window.PLACEMENT = {
     }
   ],
   bands: [
-    { min: 0, day: 1, level: "A1", title: "من الأساسيات", msg: "هتبدأ من أول يوم: جمل قصيرة، استماع بطيء، ومفردات الشغل. الطريق هيوصلك لمستوى أعلى بسرعة لو التزمت يوميًا." },
-    { min: 7, day: 9, level: "A2", title: "أساس موجود", msg: "بتفهم الجمل البسيطة وتقدر تعبّر عن نفسك. هتبدأ من يوم ٩: ماضي الشغل، تعليمك، والـ tech stack بتاعك." },
-    { min: 12, day: 17, level: "B1", title: "جاهز للانترفيو", msg: "مستواك بيسمحلك تدخل انترفيو حقيقي. هتبدأ من يوم ١٧: قوة وضعف، مشكلة وحل، وتحديث الفريق." },
-    { min: 17, day: 25, level: "B2", title: "مستوى شغل", msg: "بتتعامل مع نصوص تقنية ومواقف ضغط. هتبدأ من يوم ٢٥: مرتب، تفاوض، وعمليات تقنية." },
-    { min: 21, day: 31, level: "C1", title: "مستوى متقدم", msg: "بتفهم الكلام السريع وتقدر تدير موقف. هتبدأ من يوم ٣١: تفاوض، اعتراضات، وتقديم تقني — والـ C1 كامل من يوم ٣٦." }
+    { min: 0, day: 1, level: "A1", title: "من الأساسيات", titleEn: "From the basics",
+      msg: "هتبدأ من أول يوم: جمل قصيرة، استماع بطيء، ومفردات الشغل. الطريق هيوصلك لمستوى أعلى بسرعة لو التزمت يوميًا.",
+      msgEn: "You start at day 1: short sentences, slow listening and work vocabulary. Follow it daily and you climb fast.",
+      canAr: "بتفهم كلمات وجمل قصيرة عن نفسك وشغلك، وتقدر تعرّف نفسك في جمل بسيطة.",
+      cannotAr: "لسه محتاج وقت في الكلام السريع، وفي المواقف اللي فيها ضغط زي الانترفيو." },
+    { min: 9, day: 9, level: "A2", title: "أساس موجود", titleEn: "The basics are there",
+      msg: "بتفهم الجمل البسيطة وتقدر تعبّر عن نفسك. هتبدأ من يوم ٩: ماضي الشغل، تعليمك، والـ tech stack بتاعك.",
+      msgEn: "You follow simple sentences and can express yourself. You start at day 9: past jobs, your education and your tech stack.",
+      canAr: "بتتكلم عن يومك وشغلك اللي فات، وبتسأل أسئلة واضحة، وبتفهم جمل قصيرة بسرعة عادية.",
+      cannotAr: "لسه بتتلخبط في الكلام الطويل من غير تحضير، وفي النصوص التقنية الكبيرة." },
+    { min: 14, day: 17, level: "B1", title: "جاهز للانترفيو", titleEn: "Interview ready",
+      msg: "مستواك بيسمحلك تدخل انترفيو حقيقي. هتبدأ من يوم ١٧: قوة وضعف، مشكلة وحل، وتحديث الفريق.",
+      msgEn: "You can handle a real interview. You start at day 17: strengths and weaknesses, problem and fix, team updates.",
+      canAr: "بتدخل انترفيو حقيقي: تعرّف نفسك، تحكي مشكلة وحل، وتتكلم عن قوة وضعف بمثال.",
+      cannotAr: "لسه محتاج تشتغل على الاستماع السريع، وعلى الدفاع عن رأيك تحت ضغط." },
+    { min: 19, day: 29, level: "B2", title: "مستوى شغل", titleEn: "Working level",
+      msg: "بتتعامل مع نصوص تقنية ومواقف ضغط. هتبدأ من يوم ٢٩: انترفيو تقني، تفاوض، وتعتذر عن تأخير بخطة.",
+      msgEn: "You handle technical texts and pressure. You start at day 29: the technical interview, negotiation, and apologising with a plan.",
+      canAr: "بتتعامل مع نص تقني طويل ومواقف ضغط، وبتتفاوض وتعتذر بخطة واضحة.",
+      cannotAr: "لسه محتاج تشتغل على الأداء في الاجتماعات الكبيرة، وعلى الإقناع في مواجهة اعتراض." },
+    { min: 22, day: 37, level: "C1", title: "مستوى متقدم", titleEn: "Advanced",
+      msg: "بتفهم الكلام السريع وتقدر تدير موقف. هتبدأ من يوم ٣٧: إدارة اجتماع وتلخيصه، والرأي المتوازن تحت ضغط.",
+      msgEn: "You follow fast speech and can run a room. You start at day 37: chairing and summarising a meeting, and balanced opinions under pressure.",
+      canAr: "بتدير اجتماع وتلخّصه، وبتدافع عن موقفك تحت ضغط، وبتفهم نص طويل بسرعة طبيعية.",
+      cannotAr: "اللي فاضل هو التلقائية في مواضيع برّه مجالك — وده بيجي بالتفاعل الحقيقي مش بالتمرين." }
   ]
+};
+
+/* one place for the score -> band lookup, so the result screen, the migration and
+   the tests all agree */
+window.PLACEMENT.bandFor = function (score) {
+  var band = window.PLACEMENT.bands[0];
+  window.PLACEMENT.bands.forEach(function (b) { if (score >= b.min) band = b; });
+  return band;
 };

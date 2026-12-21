@@ -48,26 +48,47 @@
     for (var i = 0; i < n && arr.length; i++) out.push(arr[(off + i) % arr.length]);
     return out;
   }
+  /* One bucket per day per skill, then interleaved, so every attempt draws from
+     all four days of the unit instead of the first day only. */
+  function interleave(groups) {
+    var out = [], max = 0, k, g;
+    for (g = 0; g < groups.length; g++) max = Math.max(max, groups[g].length);
+    for (k = 0; k < max; k++) {
+      for (g = 0; g < groups.length; g++) if (groups[g][k]) out.push(groups[g][k]);
+    }
+    return out;
+  }
   function checkpointItems(u, attempt) {
     var listen = [], vocab = [], read = [], quiz = [];
     u.days.forEach(function (dn) {
       var day = DAYS[dn - 1];
-      (day.listen.qs || []).forEach(function (q) { listen.push({ sec: 'listen', q: q.q, o: q.o, a: q.a, day: dn }); });
-      (day.read.qs || []).forEach(function (q) { read.push({ sec: 'read', q: q.q, o: q.o, a: q.a, day: dn }); });
-      (day.quiz || []).forEach(function (q) { quiz.push({ sec: 'quiz', q: q.q, o: q.o, a: q.a, day: dn }); });
-      (day.vocab || []).forEach(function (v, i) {
+      listen.push((day.listen.qs || []).map(function (q) { return { sec: 'listen', q: q.q, o: q.o, a: q.a, day: dn }; }));
+      read.push((day.read.qs || []).map(function (q) { return { sec: 'read', q: q.q, o: q.o, a: q.a, day: dn }; }));
+      quiz.push((day.quiz || []).map(function (q) { return { sec: 'quiz', q: q.q, o: q.o, a: q.a, day: dn }; }));
+      vocab.push((day.vocab || []).map(function (v, i) {
         var others = day.vocab.filter(function (x) { return x.en !== v.en; }).map(function (x) { return x.ar; });
-        if (others.length < 2) return;
+        if (others.length < 2) return null;
         var opts = [v.ar, others[(i + attempt) % others.length], others[(i + attempt + 1) % others.length]];
         var rot = (i + attempt) % 3;
         opts = opts.slice(rot).concat(opts.slice(0, rot));
-        vocab.push({ sec: 'vocab', q: 'What does "' + v.en + '" mean?', o: opts, a: opts.indexOf(v.ar), day: dn });
-      });
+        return EN.shuffleQ({ sec: 'vocab', q: 'What does "' + v.en + '" mean?', o: opts, a: opts.indexOf(v.ar), day: dn },
+          'ck' + dn + ':' + i + ':' + v.en);
+      }).filter(Boolean));
     });
     var off = (attempt - 1) * 2;
-    return pick(listen, 2, off).concat(pick(vocab, 4, off)).concat(pick(read, 2, off)).concat(pick(quiz, 2, off));
+    return pick(interleave(listen), 2, off).concat(pick(interleave(vocab), 4, off))
+      .concat(pick(interleave(read), 2, off)).concat(pick(interleave(quiz), 2, off));
   }
   var PASS = 8, OF = 10;
+  var SECNAME = {
+    listen: ['الاستماع', 'Listening'], vocab: ['المفردات', 'Vocabulary'],
+    read: ['القراءة', 'Reading'], quiz: ['القواعد', 'Grammar']
+  };
+  function secLabel(sec) {
+    var m = SECNAME[sec] || [sec, sec];
+    return UI.L(m[0], m[1]);
+  }
+  function passNeeded(n) { return Math.min(PASS, Math.max(1, Math.ceil(n * PASS / OF))); }
 
   /* viewDay: stay inside the unit being viewed */
   UI.viewDay = function () {
@@ -92,8 +113,9 @@
     h += '<div class="hero"><div class="chips" style="margin:0 0 8px"><span class="chip on">' + UI.L('الوحدة ' + u.n + ' من ' + UNITS.length, 'Unit ' + u.n + ' of ' + UNITS.length) + '</span>' +
       '<span class="chip">' + u.band + '</span>' +
       '<span class="chip">' + UI.L('مستواك: ', 'Level: ') + UI.esc(lv.code) + '</span></div>' +
-      '<div class="cando" dir="rtl">' + UI.esc(u.canDoAr) + '</div>' +
-      '<div class="candoEn">' + UI.esc(u.canDoEn) + '</div>' +
+      (UI.lang === 'en'
+        ? '<div class="cando">' + UI.esc(u.canDoEn) + '</div>'
+        : '<div class="cando" dir="rtl">' + UI.esc(u.canDoAr) + '</div><div class="candoEn">' + UI.esc(u.canDoEn) + '</div>') +
       '<div class="dayline">' + UI.L('اليوم ' + d + ' · ' + day.theme, 'Day ' + d + ' · ' + day.themeEn) + '</div>' +
       (function () {
         var nx = null;
@@ -174,22 +196,26 @@
   }
   UI.checkpointHtml = function () {
     var c = UI.chk;
-    if (!c) return '<div class="screen"><div class="panel">—</div></div>';
+    if (!c) return '<div class="screen"><div class="panel" style="--i:0"><p class="note">' +
+      UI.L('الشيك بوينت ده مش مفتوح دلوقتي. ارجع للوحدة وابدأه تاني.', 'This checkpoint is not open. Go back to the unit and start it again.') +
+      '</p><div class="row"><button class="btn primary" data-back="1">' + UI.L('رجوع', 'Back') + '</button></div></div></div>';
     var u = UNITS.filter(function (x) { return x.n === c.unit; })[0];
     var it = c.items[c.i], total = c.items.length;
     var h = '<div class="screen">';
     h += '<div class="panel" style="--i:0"><div class="panelhead"><div><h2>' + UI.L('شيك بوينت الوحدة ' + u.n, 'Unit ' + u.n + ' checkpoint') + '</h2>' +
-      '<div class="sub">' + u.band + ' · ' + PASS + '/' + OF + '</div></div><span class="tag" dir="ltr">' + (c.i + 1) + ' / ' + total + '</span></div>' +
-      (c.i === 0 ? '<div class="note small" dir="rtl">' + UI.esc(u.canDoAr) + '</div>' : '') +
+      '<div class="sub">' + u.band + ' · ' + passNeeded(total) + '/' + total + '</div></div><span class="tag" dir="ltr">' + (c.i + 1) + ' / ' + total + '</span></div>' +
+      (c.i === 0 ? '<div class="note small"' + (UI.lang === 'en' ? '' : ' dir="rtl"') + '>' + UI.esc(UI.L(u.canDoAr, u.canDoEn)) + '</div>' : '') +
       '<div class="pbar"><i id="pbarFill"></i></div>' +
-      '<div class="pq" data-pq="1"><div class="sec">' + it.sec + ' · ' + UI.L('يوم', 'day') + ' ' + it.day + '</div>' +
+      '<div class="pq" data-pq="1"><div class="sec">' + secLabel(it.sec) + ' · ' + UI.L('يوم', 'day') + ' ' + it.day + '</div>' +
       '<div class="qt">' + UI.esc(it.q) + '</div>';
     it.o.forEach(function (o, oi) { h += '<button class="opt" data-chk="' + oi + '">' + UI.esc(o) + '</button>'; });
     h += '</div></div></div>';
     return h;
   };
   UI.chkAnswer = function (oi) {
-    var c = UI.chk, it = c.items[c.i];
+    var c = UI.chk;
+    if (!c || !c.items[c.i]) { UI.go('home'); return; }
+    var it = c.items[c.i];
     c.ans[c.i] = { given: oi, a: it.a };
     var opts = document.querySelectorAll('[data-chk]');
     for (var i = 0; i < opts.length; i++) {
@@ -205,27 +231,29 @@
     }, 400);
   };
   UI.chkResultHtml = function () {
-    var c = UI.chk, u = UNITS.filter(function (x) { return x.n === c.unit; })[0], us = uState(u.n);
-    var correct = 0;
+    var c = UI.chk;
+    if (!c) return UI.checkpointHtml();
+    var u = UNITS.filter(function (x) { return x.n === c.unit; })[0], us = uState(u.n);
+    var correct = 0, total = c.items.length, need = passNeeded(total);
     Object.keys(c.ans).forEach(function (k) { if (c.ans[k].given === c.ans[k].a) correct++; });
-    var pass = correct >= PASS;
+    var pass = correct >= need;
     us.best = Math.max(us.best, correct);
     if (pass && !us.passed) { us.passed = true; if (u.n >= S.unit) S.unit = u.n + 1; }
     EN.save();
 
     var h = '<div class="screen result">';
     h += '<div class="panel" style="--i:0"><div class="bandmark">' + u.band + '</div><div class="panelhead"><h2>' + (pass ? UI.L('عدّيت ✓', 'Passed ✓') : UI.L('لسه', 'Not yet')) + '</h2><span class="sub">' + u.band + '</span></div>' +
-      '<div class="lvlbig" style="color:' + (pass ? 'var(--mint)' : 'var(--amber)') + '">' + correct + '/' + OF + '</div>' +
+      '<div class="lvlbig" style="color:' + (pass ? 'var(--mint)' : 'var(--amber)') + '">' + correct + '/' + total + '</div>' +
       '<p class="note">' + (pass
         ? UI.L('الوحدة دي اتقفلت. الهدف كان: ', 'Unit cleared. The goal was: ')
-        : UI.L('محتاج ' + PASS + ' عشان تعدّي. الهدف: ', 'You need ' + PASS + ' to pass. The goal: ')) + '</p>' +
-      '<p class="note" dir="rtl">' + UI.esc(u.canDoAr) + '</p>' +
+        : UI.L('محتاج ' + need + ' من ' + total + ' عشان تعدّي. الهدف: ', 'You need ' + need + ' of ' + total + ' to pass. The goal: ')) + '</p>' +
+      '<p class="note"' + (UI.lang === 'en' ? '' : ' dir="rtl"') + '>' + UI.esc(UI.L(u.canDoAr, u.canDoEn)) + '</p>' +
       (pass ? '' : '<p class="note small">' + UI.L('أعد المحاولة بأسئلة مختلفة من نفس الوحدة، أو ارجع للأيام اللي جبت فيها أقل نتيجة.', 'Retry with different items from the same unit, or go back to the day with your lowest score.') + '</p>') +
       '</div>';
     if (pass && u.n < UNITS.length) {
       var nxt = UNITS[u.n];
       h += '<div class="panel" style="--i:1"><div class="panelhead"><h2>' + UI.L('الوحدة الجديدة', 'Next unit') + '</h2><span class="sub">' + nxt.band + '</span></div>' +
-        '<p class="note" dir="rtl">' + UI.esc(nxt.canDoAr) + '</p>' +
+        '<p class="note"' + (UI.lang === 'en' ? '' : ' dir="rtl"') + '>' + UI.esc(UI.L(nxt.canDoAr, nxt.canDoEn)) + '</p>' +
         '<button class="btn primary wide" data-unit="' + nxt.n + '">' + UI.L('ابدأ الوحدة ' + nxt.n + ' ›', 'Start unit ' + nxt.n + ' ›') + '</button></div>';
     }
     if (pass && u.n >= UNITS.length) {

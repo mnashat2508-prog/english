@@ -9,6 +9,54 @@
     if (!d.listen.qs) d.listen.qs = [];
   });
 
+  /* The source keyed most items on the first option, so the display order is
+     permuted per item. The permutation is seeded from the question itself, so it
+     is identical on every load and saved answers stay valid. */
+  function seedOf(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      var t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffleQ(q, key) {
+    if (!q || !q.o || q.o.length < 2) return q;
+    var idx = [], i, j, tmp, r = rng(seedOf(key));
+    for (i = 0; i < q.o.length; i++) idx.push(i);
+    for (i = idx.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp; }
+    var opts = idx.map(function (k) { return q.o[k]; });
+    q.o = opts;
+    q.a = idx.indexOf(q.a);
+    return q;
+  }
+  DAYS.forEach(function (d) {
+    (d.quiz || []).forEach(function (q, i) { shuffleQ(q, 'q' + d.d + ':' + i + ':' + q.q); });
+    ((d.read && d.read.qs) || []).forEach(function (q, i) { shuffleQ(q, 'r' + d.d + ':' + i + ':' + q.q); });
+    (d.listen.qs || []).forEach(function (q, i) { shuffleQ(q, 'l' + d.d + ':' + i + ':' + q.q); });
+  });
+  if (window.PLACEMENT) {
+    window.PLACEMENT.sections.forEach(function (sec, si) {
+      sec.items.forEach(function (q, i) { shuffleQ(q, 'p' + si + ':' + i + ':' + q.q); });
+    });
+  }
+  function daySig(day) {
+    var parts = [];
+    (day.quiz || []).forEach(function (q) { parts.push(q.q + '|' + q.o.join('|') + '|' + q.a); });
+    ((day.read && day.read.qs) || []).forEach(function (q) { parts.push(q.q + '|' + q.o.join('|') + '|' + q.a); });
+    (day.listen.qs || []).forEach(function (q) { parts.push(q.q + '|' + q.o.join('|') + '|' + q.a); });
+    (day.vocab || []).forEach(function (v) { parts.push(v.en + '|' + v.ar); });
+    var str = parts.join('#'), h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function localDate(d) {
     d = d || new Date();
@@ -22,6 +70,40 @@
   state.cur = state.cur || 1;
   if (!state.startDate) state.startDate = localDate();
   function save() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+
+  /* Answers are stored by option position. When a day's items change, the old
+     positions no longer mean anything, so only that day's answers are cleared -
+     done flags, writing and the streak stay. */
+  /* the placement bands were recalibrated on 21 Dec: recompute the stored result
+     from his score instead of asking him to sit the test again */
+  if (state.placement && state.placement.v !== 2 && window.PLACEMENT && window.PLACEMENT.bandFor) {
+    var pb = window.PLACEMENT.bandFor(state.placement.score);
+    state.placement = { score: state.placement.score, of: state.placement.of || 24, level: pb.level, day: pb.day, v: 2 };
+    state.cur = pb.day;
+    state.viewDay = pb.day;
+    var psu = 1;
+    (window.UNITS || []).forEach(function (u) { if (u.days.indexOf(pb.day) >= 0) psu = u.n; });
+    state.viewUnit = psu;
+    state.unit = psu;
+    state.units = state.units || {};
+    for (var pui = 1; pui < psu; pui++) {
+      var puo = state.units[pui] = state.units[pui] || { attempts: 0, best: 0, passed: false, ans: {} };
+      puo.ans = puo.ans || {};
+      if (!puo.passed) { puo.passed = true; puo.byPlacement = true; }
+    }
+    save();
+  }
+
+  state.sig = state.sig || {};
+  DAYS.forEach(function (d) {
+    var sig = daySig(d), prev = state.sig[d.d];
+    state.sig[d.d] = sig;
+    if (prev && prev !== sig && state.days[d.d]) {
+      state.days[d.d].ans = {};
+      if (state.days[d.d].rev) state.days[d.d].rev.ans = {};
+    }
+  });
+  save();
 
   function dayState(d) {
     var k = state.days[d];
@@ -40,7 +122,8 @@
       if (b === a) b = others[(i + 2) % others.length] || a;
       var opts = [items[i].ar, a, b], rot = i % 3;
       opts = opts.slice(rot).concat(opts.slice(0, rot));
-      out.push({ q: 'What does "' + items[i].en + '" mean?', o: opts, a: opts.indexOf(items[i].ar) });
+      var vq = { q: 'What does "' + items[i].en + '" mean?', o: opts, a: opts.indexOf(items[i].ar) };
+      out.push(shuffleQ(vq, 'v' + day.d + ':' + i + ':' + items[i].en));
     }
     return out;
   }
@@ -97,16 +180,21 @@
 
   function levelEstimate() {
     var o = overall();
-    if (o.t < 10) return { code: state.placement ? state.placement.level : '—', pct: o.pct, note: 'التقدير ده بيتبني من إجاباتك اليومية. جاوب ١٠ أسئلة على الأقل عشان يبدأ يبان.' };
+    if (o.t < 10) return { code: state.placement ? state.placement.level : '—', pct: o.pct,
+      note: 'التقدير ده بيتبني من إجاباتك اليومية. جاوب ١٠ أسئلة على الأقل عشان يبدأ يبان.',
+      noteEn: 'This estimate builds from your daily answers. Answer at least 10 items for it to start showing.' };
     var p = o.pct, code;
-    if (p < 50) code = 'A2';
-    else if (p < 65) code = 'B1';
-    else if (p < 80) code = 'B2';
+    if (p < 40) code = 'A1';
+    else if (p < 55) code = 'A2';
+    else if (p < 70) code = 'B1';
+    else if (p < 85) code = 'B2';
     else code = 'C1';
     var note = 'تقدير بقاعدة حسابية من إجاباتك (' + o.c + ' صح من ' + o.t + '). مش نموذج ذكاء اصطناعي.';
+    var noteEn = 'Rule-based estimate from your answers (' + o.c + ' correct of ' + o.t + '). Not an AI model.';
     if (o.t < 20 && (code === 'B2' || code === 'C1')) {
       code = 'B1';
       note += ' لسه مبدئي: جاوب ٢٠ سؤال عشان يتثبت.';
+      noteEn += ' Still provisional: 20 answered items locks it in.';
     }
     /* cap: the estimate cannot exceed the band of the next unit to clear */
     var U = window.UNITS || [];
@@ -114,22 +202,34 @@
       var passed = 0;
       U.forEach(function (u) { if (state.units && state.units[u.n] && state.units[u.n].passed) passed = Math.max(passed, u.n); });
       var capU = U.filter(function (u) { return u.n === Math.min(U.length, passed + 1); })[0];
-      var rank = function (b) { if (!b) return 1; if (b.indexOf('C1') === 0) return 4; if (b.indexOf('B2') === 0) return 3; if (b.indexOf('B1') === 0) return 2; return 1; };
-      var order = ['A2', 'B1', 'B2', 'C1'];
+      var rank = function (b) {
+        if (!b) return 1;
+        if (b.indexOf('C1') === 0) return 5;
+        if (b.indexOf('B2') === 0) return 4;
+        if (b.indexOf('B1') === 0) return 3;
+        if (b.indexOf('A2') === 0) return 2;
+        return 1;
+      };
+      var order = ['A1', 'A2', 'B1', 'B2', 'C1'];
       var capRank = capU ? rank(capU.band) : 1;
       if (order.indexOf(code) > capRank - 1 && order.indexOf(code) > -1) {
         code = order[Math.max(0, capRank - 1)];
         note += ' السقف الحالي بيحدده الشيك بوينت اللي عدّيته.';
+        noteEn += ' The current cap comes from the checkpoint you have cleared.';
       }
     }
-    return { code: code, pct: p, note: note };
+    return { code: code, pct: p, note: note, noteEn: noteEn };
   }
 
   function skills() {
-    var o = overall(), names = { listen: 'الاستماع', vocab: 'المفردات', read: 'القراءة', quiz: 'القواعد' }, arr = [];
+    var o = overall(), names = { listen: 'الاستماع', vocab: 'المفردات', read: 'القراءة', quiz: 'القواعد' },
+      namesEn = { listen: 'Listening', vocab: 'Vocabulary', read: 'Reading', quiz: 'Grammar' },
+      hints = { listen: 'أسئلة على اللي بتسمعه', vocab: 'معنى كلمات مجالك', read: 'أسئلة على نص قصير', quiz: 'الجملة الصح في موضعها' },
+      hintsEn = { listen: 'Questions on what you hear', vocab: 'What your field words mean', read: 'Questions on a short text', quiz: 'The right sentence in place' }, arr = [];
     Object.keys(names).forEach(function (k) {
       var s = o.sec[k];
-      arr.push({ key: k, name: names[k], pct: s.t ? Math.round(s.c / s.t * 100) : null, c: s.c, t: s.t });
+      arr.push({ key: k, name: names[k], nameEn: namesEn[k], hint: hints[k], hintEn: hintsEn[k],
+        pct: s.t ? Math.round(s.c / s.t * 100) : null, c: s.c, t: s.t });
     });
     return arr;
   }
@@ -152,14 +252,14 @@
     lines.push('Days completed: ' + daysDone() + '/' + DAYS.length + ' | current day: ' + todayDay() + ' | streak: ' + streakNow());
     if (state.placement) lines.push('Placement test: ' + state.placement.score + '/' + state.placement.of + ' -> ' + state.placement.level + ' (started at day ' + state.placement.day + ')');
     lines.push('Level estimate (rule-based from my scores, not a model): ' + lv.code + (o.pct === null ? '' : ' - ' + o.pct + '% overall'));
-    lines.push('Skills: ' + skills().map(function (x) { return x.name + ' ' + (x.pct === null ? '-' : x.pct + '%'); }).join(' | '));
+    lines.push('Skills: ' + skills().map(function (x) { return x.nameEn + ' ' + (x.pct === null ? '-' : x.pct + '%'); }).join(' | '));
     var last = [];
     DAYS.forEach(function (d) {
       var sc = scoreDay(d.d);
       if (sc.all.t) last.push('d' + d.d + ' ' + Math.round(sc.all.c / sc.all.t * 100) + '%');
     });
     lines.push('Scores by day: ' + (last.length ? last.slice(-10).join(' | ') : 'none yet'));
-    if (ws.weak && ws.strong) lines.push('Weakest: ' + ws.weak.name + ' (' + ws.weak.pct + '%) | Strongest: ' + ws.strong.name + ' (' + ws.strong.pct + '%)');
+    if (ws.weak && ws.strong) lines.push('Weakest: ' + ws.weak.nameEn + ' (' + ws.weak.pct + '%) | Strongest: ' + ws.strong.nameEn + ' (' + ws.strong.pct + '%)');
     var sp = 0, li = 0;
     DAYS.forEach(function (d) { if (dayState(d.d).done.speak) sp++; if (dayState(d.d).done.listen) li++; });
     lines.push('Speaking tasks done: ' + sp + ' | listening tasks done: ' + li);
@@ -180,7 +280,8 @@
         var opts = [v.ar, others[(i + 1) % others.length], others[(i + 2) % others.length]];
         var rot = out.length % 3;
         opts = opts.slice(rot).concat(opts.slice(0, rot));
-        out.push({ q: 'What does "' + v.en + '" mean?', o: opts, a: opts.indexOf(v.ar), from: day.d });
+        var rq = { q: 'What does "' + v.en + '" mean?', o: opts, a: opts.indexOf(v.ar), from: day.d };
+        out.push(shuffleQ(rq, 'rv' + d + ':' + out.length + ':' + v.en));
       });
     });
     return out.slice(0, 6);
@@ -199,7 +300,7 @@
   window.EN = {
     LS: LS, DAYS: DAYS, state: state, save: save, localDate: localDate, dayState: dayState,
     sections: sections, scoreDay: scoreDay, answeredIn: answeredIn, vocabQs: vocabQs,
-    todayDay: todayDay, streakNow: streakNow, overall: overall, levelEstimate: levelEstimate,
+    todayDay: todayDay, streakNow: streakNow, overall: overall, levelEstimate: levelEstimate, shuffleQ: shuffleQ,
     skills: skills, weakStrong: weakStrong, daysDone: daysDone, reportText: reportText,
     reviewItems: reviewItems, revState: revState, revScore: revScore
   };
@@ -433,11 +534,9 @@
     var lv = EN.levelEstimate(), sk = EN.skills(), ws = EN.weakStrong();
     var h = '<div class="panel" style="--i:8"><div class="panelhead"><h2>' + UI.L('مستواك وتقدمك','Your level and progress') + '</h2><span class="sub">Level estimate</span></div>';
     h += '<div class="biglevel"><span class="lvlcode">' + lv.code + '</span><span class="note">' + (lv.pct === null ? UI.L('لسه بيتبني','still building') : lv.pct + UI.L('% إجمالي','% overall')) + '</span></div>';
-    h += '<div class="note small" dir="rtl">' + UI.esc(lv.note) + '</div>';
-    h += '<div class="note small" dir="rtl">' + UI.L('وسم الأيام (A2/B1/B2/C1) بيوصف صعوبة المحتوى، مش شهادة بمستواك. الموقع تدريب يومي مش كورس كامل.', 'The day tags (A2/B1/B2/C1) describe how hard the content is, not a certificate of your level. This is a daily drill, not a full course.') + '</div>';
-    sk.forEach(function (s) {
-      h += '<div class="skillrow"><span>' + UI.skillName(s.name) + '</span><span class="bar"><i data-w="' + (s.pct || 0) + '"></i></span><span class="pct">' + (s.pct === null ? '—' : s.pct + '%') + '</span></div>';
-    });
+    h += '<div class="note small"' + (UI.lang === 'en' ? '' : ' dir="rtl"') + '>' + UI.esc(UI.L(lv.note, lv.noteEn || lv.note)) + '</div>';
+    h += '<div class="note small" dir="rtl">' + UI.L('وسم الأيام (A1.1 / A2.1 / B1.1 / B2.1 / C1) بيوصف صعوبة المحتوى، مش شهادة بمستواك. الموقع تدريب يومي مش كورس كامل.', 'The day tags (A1.1 / A2.1 / B1.1 / B2.1 / C1) describe how hard the content is, not a certificate of your level. This is a daily drill, not a full course.') + '</div>';
+    sk.forEach(function (s) { h += UI.skillRowHtml(s); });
     if (ws.weak && ws.strong) {
       h += '<p class="note small">' + UI.L('أقوى حاجة: ','Strongest: ') + UI.skillName(ws.strong.name) + ' (' + ws.strong.pct + '%). ' + UI.L('أضعف حاجة: ','Weakest: ') + UI.skillName(ws.weak.name) + ' (' + ws.weak.pct + '%)' + UI.L(' — دي أولوية الأسبوع الجاي.',' - your priority for next week.') + '</p>';
     }
@@ -455,7 +554,22 @@
     return h;
   };
 
+  /* one skill bar: name + what it measures, colour by strength, % at the end */
+  UI.skillRowHtml = function (s) {
+    var pct = (s.pct === null || s.pct === undefined) ? null : s.pct;
+    var col = pct === null ? 'var(--line2)' : (pct < 40 ? 'var(--red)' : (pct < 70 ? 'var(--amber)' : 'var(--mint)'));
+    return '<div class="skillrow">' +
+      '<span class="sname"><b>' + UI.skillName(s.name) + '</b><i class="hint">' + UI.esc(UI.L(s.hint || '', s.hintEn || s.hint || '')) + '</i></span>' +
+      '<span class="bar"><i data-w="' + (pct === null ? 0 : pct) + '" style="background:' + col + '"></i></span>' +
+      '<span class="pct">' + (pct === null ? '—' : pct + '%') + '</span></div>';
+  };
+
   UI.wireProgress = function () {
+    /* bars fill on every screen that shows them, not only where the report sits */
+    var bars = document.querySelectorAll('.bar i[data-w]');
+    setTimeout(function () {
+      for (var i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute('data-w') + '%';
+    }, 120);
     var box = document.getElementById('reportBox');
     if (!box) return;
     box.value = EN.reportText();
@@ -475,10 +589,28 @@
       var open = body.classList.toggle('open');
       rp.textContent = open ? UI.L('اخفي التقرير', 'Hide report') : UI.L('شوف التقرير', 'Show report');
     });
-    var bars = document.querySelectorAll('.bar i[data-w]');
-    setTimeout(function () {
-      for (var i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute('data-w') + '%';
-    }, 120);
+  };
+
+  /* ---- onboarding: what this site is, before the placement test ---- */
+  UI.introHtml = function () {
+    var rows = [
+      ['الموقع ده إيه؟', 'تمرين إنجليزي يومي لمهندس شغال: استماع، ترديد، جمل جاهزة، كلام بمؤقت، مصطلحات مجالك، قراءة، قواعد، مراجعة، وكتابة. مش كورس كامل — ده تدريب قصير كل يوم.'],
+      ['اليوم = ٩ مهام', 'كل يوم فيه ٩ مهام صغيرة، كل واحدة ٣–٥ دقايق. مش لازم تحلها كلها صح؛ المهم تسمع وتتكلم كل يوم.'],
+      ['الوحدة = ٤ أيام + شيك بوينت', 'كل ٤ أيام بيكمّلوا وحدة، وفي آخرها شيك بوينت ١٠ أسئلة من الأربعة أيام. لو عدّيت ٨ صح، بتفتح الوحدة اللي بعدها.'],
+      ['اختبار المستوى', '٢٤ سؤال على القواعد والمفردات والقراءة والاستماع، حوالي ١٢ دقيقة، وبيحدد تبدأ من أنهي يوم. مفيش عقاب على الغلط، ومفيش وقت ضاغط.'],
+      ['بعد الاختبار', 'هتشوف مستواك، وبتقدر تعمل إيه ولسه محتاج إيه، وهتبدأ من اليوم المناسب ليك. وبعد كده الموقع بيقيس تقدمك من إجاباتك اليومية لوحده.']
+    ];
+    var h = '<div class="screen"><div class="panel" style="--i:0">' +
+      '<div class="panelhead"><div><h2>' + UI.L('قبل ما نبدأ', 'Before you start') + '</h2><div class="sub">How this works</div></div></div>' +
+      '<div class="intro">';
+    rows.forEach(function (row) {
+      h += '<div class="introRow"><div class="it">' + UI.esc(row[0]) + '</div><div class="il">' + UI.esc(row[1]) + '</div></div>';
+    });
+    h += '</div>' +
+      '<button class="btn primary wide" data-intro="1">' + UI.L('يلا نبدأ ›', 'Start ›') + '</button>' +
+      '<div class="note small tiny2" dir="rtl">الصوت بيشتغل بصوت المتصفح. لو الميكروفون اتقفل، اسمح بالوصول من إعدادات المتصفح. ومفيش ذكاء اصطناعي جوه الصفحة — بتنسخ تقريرك وتبعته لـ Instinct بنفسك.</div>' +
+      '</div></div>';
+    return h;
   };
 
   /* ---- placement ---- */
@@ -488,7 +620,7 @@
     var items = [];
     P.sections.forEach(function (s) {
       s.items.forEach(function (it, idx) {
-        items.push({ sec: s.id, secName: s.name, secIcon: s.icon, passage: s.passage || null, q: it.q, o: it.o, a: it.a, say: it.say || null });
+        items.push({ sec: s.id, secName: s.name, secNameEn: s.nameEn || s.name, secIcon: s.icon, passage: s.passage || null, q: it.q, o: it.o, a: it.a, say: it.say || null });
       });
     });
     UI.place.items = items;
@@ -505,7 +637,7 @@
       (UI.place.i === 0 ? '<div class="note small">' + UI.esc(UI.L(P.intro, UI.PINTRO_EN)) + '</div>' : '') +
       '<div class="pbar"><i id="pbarFill"></i></div>';
     h += '<div class="pq" data-pq="1">' +
-      '<div class="sec">' + it.secIcon + ' ' + it.secName + '</div>';
+      '<div class="sec">' + it.secIcon + ' ' + UI.L(it.secName, it.secNameEn) + '</div>';
     if (it.passage) h += '<div class="readText passage" style="margin:8px 0">' + UI.esc(it.passage) + '</div>';
     if (it.say) h += '<div class="row" style="margin:8px 0">' + UI.sayBtn(it.say, UI.L('▶ اسمع','▶ Listen'), 1, 'blue') + '<span class="note small">' + UI.L('اسمع مرة واحدة (تقدر تسمع تاني مرة بس)','Listen once (you can replay it once)') + '</span></div>';
     h += '<div class="qt">' + UI.esc(it.q) + '</div>';
@@ -534,43 +666,81 @@
 
   UI.resultHtml = function () {
     var total = UI.place.items.length, correct = 0, per = {};
-    P.sections.forEach(function (s) { per[s.id] = { c: 0, t: 0, name: s.name }; });
+    P.sections.forEach(function (s) { per[s.id] = { c: 0, t: 0, name: s.name, nameEn: s.nameEn || s.name }; });
     Object.keys(UI.place.answers).forEach(function (k) {
       var a = UI.place.answers[k];
       per[a.sec].t++;
       if (a.given === a.a) { correct++; per[a.sec].c++; }
     });
-    var band = P.bands[0];
-    P.bands.forEach(function (b) { if (correct >= b.min) band = b; });
+    var band = P.bandFor ? P.bandFor(correct) : P.bands[0];
+    var pct = total ? Math.round(correct / total * 100) : 0;
 
     EN.state.placed = true;
     EN.state.cur = band.day;
     EN.state.startDate = EN.localDate();
     EN.state.viewDay = band.day;
-    EN.state.placement = { score: correct, of: total, level: band.level, day: band.day };
+    EN.state.placement = { score: correct, of: total, level: band.level, day: band.day, v: 2 };
+    /* route the unit ladder to the band we placed into: the earlier units count as
+       cleared, so the first unit he sees is the one his level belongs to */
+    var startUnit = 1;
+    (window.UNITS || []).forEach(function (u) { if (u.days.indexOf(band.day) >= 0) startUnit = u.n; });
+    EN.state.viewUnit = startUnit;
+    EN.state.unit = startUnit;
+    EN.state.units = EN.state.units || {};
+    for (var ui = 1; ui < startUnit; ui++) {
+      var us = EN.state.units[ui] = EN.state.units[ui] || { attempts: 0, best: 0, passed: false, ans: {} };
+      us.ans = us.ans || {};
+      if (!us.passed) { us.passed = true; us.byPlacement = true; }
+    }
     EN.save();
 
+    var day = EN.DAYS[band.day - 1];
+    var unit = (window.UNITS || []).filter(function (u) { return u.days.indexOf(band.day) >= 0; })[0] || null;
+    var rtl = UI.lang === 'en' ? '' : ' dir="rtl"';
+
     var h = '<div class="screen result">';
-    h += '<div class="panel" style="--i:0"><div class="panelhead"><h2>' + UI.L('نتيجتك','Your result') + '</h2><span class="sub">Assessment result</span></div>' +
+    h += '<div class="panel" style="--i:0"><div class="panelhead"><h2>' + UI.L('نتيجتك', 'Your result') + '</h2><span class="sub">Assessment result</span></div>' +
       '<div class="lvlbig">' + band.level + '</div>' +
-      '<div class="lvltitle" dir="rtl">' + UI.esc(band.title) + '</div>' +
-      '<p class="note" dir="rtl">' + UI.esc(band.msg) + '</p>' +
+      '<div class="lvltitle"' + rtl + '>' + UI.esc(UI.L(band.title, band.titleEn || band.title)) + '</div>' +
       '<div class="chips"><span class="chip on">' + UI.L(correct + ' من ' + total + ' صح', correct + ' of ' + total + ' correct') + '</span>' +
-      '<span class="chip">' + UI.L('هتبدأ من اليوم ' + band.day, 'You start at day ' + band.day) + '</span></div></div>';
+      '<span class="chip">' + pct + '%</span></div>' +
+      '<p class="note"' + rtl + '>' + UI.esc(UI.L(band.msg, band.msgEn || band.msg)) + '</p></div>';
 
-    h += '<div class="panel" style="--i:1"><div class="panelhead"><h2>' + UI.L('تفصيل المهارات','Skills breakdown') + '</h2><span class="sub">Per skill</span></div>';
+    /* what the level means, in plain words */
+    h += '<div class="panel" style="--i:1"><div class="panelhead"><h2>' + UI.L('مستواك ده معناه إيه', 'What this level means') + '</h2><span class="sub">In plain words</span></div>';
+    if (band.canAr) {
+      h += '<div class="lvlcan"><div class="ct">' + UI.L('بتقدر تعمل ده', 'You can do this') + '</div><div class="cl"' + rtl + '>' + UI.esc(band.canAr) + '</div></div>' +
+        '<div class="lvlcan no"><div class="ct">' + UI.L('لسه محتاج تشتغل على', 'Still to work on') + '</div><div class="cl"' + rtl + '>' + UI.esc(band.cannotAr) + '</div></div>';
+    }
+    h += '<p class="note small"' + rtl + '>' + UI.L('ده تقييم من ٢٤ سؤال بس. بعد أول أسبوع، مستوى الموقع بيتبني من نتايجك اليومية لوحده.', 'This is a 24-item estimate only. After the first week the level comes from your daily scores.') + '</p></div>';
+
+    /* where you start, said as unit + day, with that unit's goal */
+    h += '<div class="panel" style="--i:2"><div class="panelhead"><h2>' + UI.L('هتبدأ فين', 'Where you start') + '</h2><span class="sub">Start here</span></div>';
+    if (unit) {
+      h += '<div class="chips"><span class="chip on">' + UI.L('الوحدة ' + unit.n + ' من 10', 'Unit ' + unit.n + ' of 10') + '</span>' +
+        '<span class="chip">' + unit.band + '</span>' +
+        '<span class="chip">' + UI.L('يوم ' + band.day, 'Day ' + band.day) + '</span></div>' +
+        '<div class="cando"' + rtl + '>' + UI.esc(UI.L(unit.canDoAr, unit.canDoEn)) + '</div>' +
+        '<p class="note small">' + UI.L('أول يوم عندك: ', 'Your first day: ') + UI.esc(UI.lang === 'en' ? day.themeEn : day.theme + ' — ' + day.themeEn) + '</p>';
+    }
+    h += '<div class="row" style="margin-top:10px"><button class="btn primary wide" data-start="1">' +
+      UI.L('ابدأ من هنا ›', 'Start here ›') + '</button></div></div>';
+
+    /* per-skill bars */
+    h += '<div class="panel" style="--i:3"><div class="panelhead"><h2>' + UI.L('تفصيل المهارات', 'Skills breakdown') + '</h2><span class="sub">Per skill</span></div>';
     Object.keys(per).forEach(function (k) {
-      var p = per[k], pct = p.t ? Math.round(p.c / p.t * 100) : 0;
-      h += '<div class="skillrow"><span>' + UI.skillName(p.name) + '</span><span class="bar"><i data-w="' + pct + '"></i></span><span class="pct">' + pct + '%</span></div>';
+      var p = per[k], pctS = p.t ? Math.round(p.c / p.t * 100) : 0;
+      var hint = { grammar: ['الجملة الصح في موضعها', 'The right sentence in place'],
+        vocab: ['معنى كلمات مجالك', 'What your field words mean'],
+        reading: ['أسئلة على نص قصير', 'Questions on a short text'],
+        listening: ['أسئلة على اللي بتسمعه', 'Questions on what you hear'] }[k] || ['', ''];
+      h += UI.skillRowHtml({ name: p.name, hint: hint[0], hintEn: hint[1], pct: pctS });
     });
-    h += '<p class="note small" dir="rtl">التقييم ده من إجاباتك في الاختبار بس. بعد أول أسبوع من التمارين، مستوى الموقع بيتبني من نتايجك اليومية لوحدها.</p></div>';
-
-    h += '<div class="panel" style="--i:2"><div class="panelhead"><h2>' + UI.L('هتبدأ إزاي','Where you start') + '</h2><span class="sub">Where you start</span></div>' +
-      '<p class="note">' + UI.esc(EN.DAYS[band.day - 1].theme) + ' — ' + UI.esc(EN.DAYS[band.day - 1].themeEn) + '</p>' +
-      '<div class="row"><button class="btn primary wide" data-start="1">' + UI.L('ابدأ اليوم ','Start day ') + band.day + ' ›</button></div></div>';
+    h += '</div>';
     h += '</div>';
     return h;
   };
+
 })();
 /* Task screens, events, boot. */
 (function () {
@@ -581,8 +751,9 @@
 
   function scoreLine(sec, d) {
     var sc = EN.scoreDay(d)[sec];
-    if (!sc || !sc.t) return '';
-    return '<span class="score" id="score-' + sec + '">' + sc.c + '/' + sc.t + UI.L(' صح',' correct') + '</span>';
+    var total = ((EN.sections(EN.DAYS[d - 1])[sec] || []).length) || 0;
+    if (!total) return '';
+    return '<span class="score" id="score-' + sec + '">' + sc.c + '/' + total + UI.L(' صح',' correct') + '</span>';
   }
 
   var PAIRS = [['ship', 'sheep'], ['bad', 'bed'], ['think', 'sink'], ['three', 'tree'], ['live', 'leave'], ['full', 'fool'], ['work', 'walk'], ['hat', 'hot'], ['thin', 'thing'], ['west', 'vest'], ['cat', 'cut'], ['pull', 'pool']];
@@ -779,8 +950,10 @@
     var app = document.getElementById('app');
     var v = EN.state.view || { screen: 'home' };
     UI.header();
-    if (!EN.state.placed && v.screen !== 'result') { EN.state.view = v = { screen: 'placement' }; }
-    if (v.screen === 'placement') app.innerHTML = UI.placeHtml();
+    if (!EN.state.introSeen) { EN.state.view = v = { screen: 'intro' }; }
+    else if (!EN.state.placed && v.screen !== 'result') { EN.state.view = v = { screen: 'placement' }; }
+    if (v.screen === 'intro') app.innerHTML = UI.introHtml();
+    else if (v.screen === 'placement') app.innerHTML = UI.placeHtml();
     else if (v.screen === 'checkpoint' && UI.checkpointHtml) app.innerHTML = UI.checkpointHtml();
     else if (v.screen === 'chkresult' && UI.chkResultHtml) app.innerHTML = UI.chkResultHtml();
     else if (v.screen === 'result') app.innerHTML = UI.resultHtml();
@@ -832,6 +1005,12 @@
 
     if (t.closest('#langBtn')) { UI.setLang(UI.lang === 'en' ? 'ar' : 'en'); render(); return; }
 
+    if (t.closest('[data-intro]')) {
+      EN.state.introSeen = true; EN.save();
+      UI.go(EN.state.placed ? 'home' : 'placement');
+      return;
+    }
+
     var say = t.closest('[data-say]');
     if (say) { UI.speak(decodeURIComponent(say.getAttribute('data-say')), parseFloat(say.getAttribute('data-rate')) || 1); return; }
     if (t.closest('[data-stop]')) { UI.stop(); return; }
@@ -858,8 +1037,10 @@
 
     var rc = t.closest('[data-rec]');
     if (rc) {
-      var audio = rc.closest('.panel').querySelector('audio') || rc.parentElement.querySelector('audio');
-      UI.toggleRecord(rc, audio); return;
+      var host = rc.closest('.shadow-item') || rc.closest('.timerBox') || rc.closest('.panel');
+      var audio = host ? host.querySelector('audio') : null;
+      if (audio) UI.toggleRecord(rc, audio);
+      return;
     }
 
     var tm = t.closest('[data-timer]');
@@ -952,7 +1133,8 @@
       var sl = document.getElementById('score-' + sec);
       if (sl) {
         var sc = EN.scoreDay(d2)[sec];
-        sl.textContent = sc.c + '/' + sc.t + UI.L(' صح',' correct');
+        var totSec = ((EN.sections(DAYS[d2 - 1])[sec]) || []).length;
+        sl.textContent = sc.c + '/' + totSec + UI.L(' صح',' correct');
         sl.classList.remove('pop'); void sl.offsetWidth; sl.classList.add('pop');
       }
       var tag = document.getElementById('tag-' + sec);
