@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إنجليزي — تمرين يومي</title>
+<meta name="theme-color" content="#080d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="تمرين إنجليزي يومي: استماع بسرعة طبيعية، ترديد، جمل جاهزة، كلام بمؤقت، مصطلحات تقنية، قراءة وتقييم مستواك.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">
+    <div class="logo">🎧</div>
+    <div class="brandtxt">
+      <div class="b1" id="brandName">إنجليزي</div>
+      <div class="b2" id="subline">تمرين يومي</div>
+    </div>
+  </div>
+  <div class="stats">
+    <button class="langbtn" id="langBtn" aria-label="Switch language">EN</button>
+    <div class="stat"><b id="streakNum">0</b><small id="streakLbl">ستريك</small></div>
+    <div class="stat"><b id="levelNum">—</b><small id="levelLbl">مستوى</small></div>
+  </div>
+</header>
+<div class="topbar"><div class="topbar-fill" id="dayProgress"></div></div>
+
+<main id="app"></main>
+
+<script src="content.js"></script>
+<script src="units.js"></script>
+<script src="placement.js"></script>
+<script src="app.js"></script>
+<script src="units-ui.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>
