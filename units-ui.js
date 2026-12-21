@@ -127,6 +127,16 @@
       '<div class="segbar">' + UI.TASKS.map(function (t) { return '<i class="seg' + (EN.dayState(d).done[t.id] ? ' on' : '') + '"></i>'; }).join('') + '</div>' +
       '</div>';
 
+    /* what this unit lets you do, skill by skill */
+    if (u.skills) {
+      h += '<div class="panel unitSkills" style="--i:0"><div class="panelhead"><h2>' + UI.L('الوحدة دي بتقدر تعمل إيه', 'What this unit lets you do') + '</h2><span class="sub">Can-do</span></div>';
+      [['listen', '\ud83c\udfa7', 'الاستماع', 'Listening'], ['read', '\ud83d\udcd6', 'القراءة', 'Reading'],
+       ['speak', '\ud83c\udf99\ufe0f', 'الكلام', 'Speaking'], ['write', '\u270d\ufe0f', 'الكتابة', 'Writing']].forEach(function (row) {
+        h += '<div class="uskill"><span class="uico">' + row[1] + '</span><span class="uname">' + UI.L(row[2], row[3]) + '</span><span class="uline">' + UI.esc(u.skills[row[0]]) + '</span></div>';
+      });
+      h += '</div>';
+    }
+
     /* unit strip */
     h += '<div class="strip">';
     UNITS.forEach(function (uu) {
