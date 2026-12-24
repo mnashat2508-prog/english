@@ -599,3 +599,80 @@ h1,h2,h3,.b1,.card .t,.cando{letter-spacing:-.012em}
 .uskill .uico{flex:0 0 18px}
 .uskill .uname{flex:0 0 62px;color:var(--dim);font-weight:700;font-size:11.5px}
 .uskill .uline{flex:1;color:var(--txt)}
+
+/* ============ dashboard pass (Dec 24) ============ */
+/* the laptop gets the room it has: wider column, real two-column dashboard */
+@media (min-width: 760px){ main{max-width:1120px} }
+@media (min-width: 1180px){ main{max-width:1240px} .home{grid-template-columns:minmax(0,1fr) 390px;gap:26px} }
+
+/* section labels give the page a spine */
+.sectlabel{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:22px 2px 9px;font-size:11.5px;letter-spacing:.04em;color:var(--dim);text-transform:uppercase;
+}
+.sectlabel span{font-weight:800;color:var(--txt);letter-spacing:0;text-transform:none;font-size:13px}
+.sectlabel i{font-style:normal;font-variant-numeric:tabular-nums;font-size:11.5px}
+.home-main > .panel:first-child + .sectlabel, .home-main .hero + .panel + .sectlabel{margin-top:18px}
+
+/* today card */
+.hero.today{padding:18px 20px}
+.hero .chips{margin-top:0}
+.todayfoot{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.todayfoot .btn{min-height:46px}
+.todaycount{margin-inline-start:auto;display:flex;align-items:baseline;gap:4px;color:var(--dim);font-size:12px}
+.todaycount b{font-size:20px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.hero .segbar{margin-top:14px}
+
+/* level panel: level + course progress in one block */
+.lvlrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lvlrow .biglevel{flex:0 0 auto}
+.courseprog{flex:1 1 150px;min-width:130px;max-width:220px}
+.cbar{height:7px;border-radius:99px;background:#0a1322;border:1px solid var(--line);overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .8s var(--ease)}
+.cmix{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.cmix b{color:var(--txt);font-weight:800}
+
+/* task cards read top-down: icon, title, line, meta, arrow */
+@media (min-width: 760px){
+  .card{align-items:flex-start;padding:16px 16px 15px}
+  .card .ico{width:44px;height:44px;flex-basis:44px;font-size:21px;border-radius:13px}
+  .card .t{font-size:16px;line-height:1.35}
+  .card .l{font-size:12.5px;line-height:1.55;margin-top:3px}
+  .card .meta{margin-top:8px;min-height:20px}
+  .card .state{align-self:center}
+}
+
+/* strips: fade the cut edge so a scroll reads as a scroll, not a clip */
+.strip{
+  -webkit-mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image:linear-gradient(to left, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+@media (min-width: 1000px){ .strip{-webkit-mask-image:none;mask-image:none} }
+
+/* checkpoint sits at the end of the work column */
+.panel.checkpoint{margin-top:16px}
+
+/* cards align to the reading direction, not always to the right */
+.card{text-align:start}
+.sectlabel i{text-transform:none;letter-spacing:0}
+.home-side .panel + .panel{margin-top:16px}
+
+/* level panel: level on its own line, course progress full width under it */
+.lvlrow{display:block}
+.lvlrow .biglevel{margin-bottom:10px}
+.courseprog{max-width:none}
+
+/* skill rows at phone width: name + % on one line, bar underneath */
+@media (max-width: 560px){
+  .skillrow{flex-wrap:wrap;row-gap:5px;margin:12px 0}
+  .skillrow>span.sname{flex:1 1 auto;order:1}
+  .skillrow .pct{order:2;width:auto;flex:0 0 auto}
+  .skillrow .bar{order:3;flex:1 1 100%;height:7px}
+}
+
+/* the fade follows the scroll direction, not the page */
+[dir="ltr"] .strip{-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%)}
+[dir="rtl"] .strip{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%)}
+@media (min-width: 1000px){
+  [dir="ltr"] .strip,[dir="rtl"] .strip{-webkit-mask-image:none;mask-image:none}
+}
