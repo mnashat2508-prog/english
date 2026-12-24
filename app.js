@@ -76,7 +76,7 @@
      done flags, writing and the streak stay. */
   /* the placement bands were recalibrated on 21 Dec: recompute the stored result
      from his score instead of asking him to sit the test again */
-  if (state.placement && state.placement.v !== 2 && window.PLACEMENT && window.PLACEMENT.bandFor) {
+  if (state.placement && !state.placement.v && window.PLACEMENT && window.PLACEMENT.bandFor) {
     var pb = window.PLACEMENT.bandFor(state.placement.score);
     state.placement = { score: state.placement.score, of: state.placement.of || 24, level: pb.level, day: pb.day, v: 2 };
     state.cur = pb.day;
@@ -235,8 +235,11 @@
   }
   function weakStrong() {
     var arr = skills().filter(function (x) { return x.pct !== null; });
-    if (!arr.length) return { weak: null, strong: null };
+    if (arr.length < 2) return { weak: null, strong: null };
     arr.sort(function (a, b) { return a.pct - b.pct; });
+    /* a two-point gap is noise, not a priority: only call one skill weaker when
+       the gap is wide enough to act on */
+    if (arr[arr.length - 1].pct - arr[0].pct < 5) return { weak: null, strong: null };
     return { weak: arr[0], strong: arr[arr.length - 1] };
   }
   function daysDone() {
@@ -532,15 +535,28 @@
 
   UI.progressPanel = function () {
     var lv = EN.levelEstimate(), sk = EN.skills(), ws = EN.weakStrong();
-    var h = '<div class="panel" style="--i:8"><div class="panelhead"><h2>' + UI.L('مستواك وتقدمك','Your level and progress') + '</h2><span class="sub">Level estimate</span></div>';
-    h += '<div class="biglevel"><span class="lvlcode">' + lv.code + '</span><span class="note">' + (lv.pct === null ? UI.L('لسه بيتبني','still building') : lv.pct + UI.L('% إجمالي','% overall')) + '</span></div>';
-    h += '<div class="note small"' + (UI.lang === 'en' ? '' : ' dir="rtl"') + '>' + UI.esc(UI.L(lv.note, lv.noteEn || lv.note)) + '</div>';
-    h += '<div class="note small" dir="rtl">' + UI.L('وسم الأيام (A1.1 / A2.1 / B1.1 / B2.1 / C1) بيوصف صعوبة المحتوى، مش شهادة بمستواك. الموقع تدريب يومي مش كورس كامل.', 'The day tags (A1.1 / A2.1 / B1.1 / B2.1 / C1) describe how hard the content is, not a certificate of your level. This is a daily drill, not a full course.') + '</div>';
+    var rtl = UI.lang === 'en' ? 'ltr' : 'rtl';
+    var daysN = EN.daysDone(), daysT = EN.DAYS.length;
+    var dpct = daysT ? Math.round(daysN / daysT * 100) : 0;
+    var st = EN.streakNow();
+    var h = '<div class="panel levelpanel" style="--i:8">';
+    h += '<div class="panelhead"><h2>' + UI.L('مستواك وتقدمك', 'Your level and progress') + '</h2><span class="sub">Level</span></div>';
+    h += '<div class="lvlrow">' +
+      '<div class="biglevel"><span class="lvlcode">' + lv.code + '</span><span class="note">' + (lv.pct === null ? UI.L('لسه بيتبني', 'still building') : lv.pct + UI.L('% إجمالي', '% overall')) + '</span></div>' +
+      '<div class="courseprog">' +
+        '<div class="cbar"><i style="width:' + dpct + '%"></i></div>' +
+        '<div class="cmix"><span><b>' + daysN + '</b> / ' + daysT + ' ' + UI.L('يوم', 'days') + '</span>' +
+        '<span><b>' + st + '</b> ' + UI.L('ستريك', 'streak') + '</span></div>' +
+      '</div>' +
+    '</div>';
+    h += '<p class="note small" dir="' + rtl + '">' + UI.esc(UI.L(lv.note, lv.noteEn || lv.note)) + '</p>';
     sk.forEach(function (s) { h += UI.skillRowHtml(s); });
     if (ws.weak && ws.strong) {
-      h += '<p class="note small">' + UI.L('أقوى حاجة: ','Strongest: ') + UI.skillName(ws.strong.name) + ' (' + ws.strong.pct + '%). ' + UI.L('أضعف حاجة: ','Weakest: ') + UI.skillName(ws.weak.name) + ' (' + ws.weak.pct + '%)' + UI.L(' — دي أولوية الأسبوع الجاي.',' - your priority for next week.') + '</p>';
+      h += '<p class="note small">' + UI.L('أقوى حاجة: ', 'Strongest: ') + UI.skillName(ws.strong.name) + ' (' + ws.strong.pct + '%). ' +
+        UI.L('أضعف حاجة: ', 'Weakest: ') + UI.skillName(ws.weak.name) + ' (' + ws.weak.pct + '%)' + UI.L(' — دي أولوية الأسبوع الجاي.', ' - your priority for next week.') + '</p>';
+    } else if (lv.pct !== null) {
+      h += '<p class="note small">' + UI.L('المهارات الأربعة قريبة من بعض (' + lv.pct + '%) — مفيش نقطة ضعف واضحة لسه.', 'All four skills sit within a few points of each other (' + lv.pct + '%) - no clear weak spot yet.') + '</p>';
     }
-    h += '<p class="note small">' + UI.L('أيام خلصتها: ','Days done: ') + EN.daysDone() + UI.L(' من ',' of ') + EN.DAYS.length + UI.L(' · ستريك: ',' · streak: ') + EN.streakNow() + UI.L(' يوم',' days') + '</p>';
     h += '<div class="report">' +
       '<div class="reporthead"><span class="reporticon">📄</span>' +
       '<div><div class="rt">' + UI.L('تقرير تقدمي', 'My progress report') + '</div>' +
@@ -550,6 +566,7 @@
       '<div class="row"><button class="btn small primary" id="copyReport">' + UI.L('📋 انسخ', '📋 Copy') + '</button>' +
       '<button class="btn small ghost" id="openTg">' + UI.L('افتح تيليجرام', 'Open Telegram') + '</button></div>' +
       '<div class="note small tiny2">' + UI.L('مفيش ذكاء اصطناعي جوه الصفحة — النص بيتنسخ وتبعته بنفسك.', 'No AI inside this page - the text is copied and you send it yourself.') + '</div>';
+    h += '</div>';
     h += '</div>';
     return h;
   };
