@@ -101,31 +101,40 @@
 
   /* ---------- home ---------- */
   UI.homeHtml = function () {
-    var u = viewUnit(), cur = currentUnit();
+    var u = viewUnit();
     var d = UI.viewDay();
     if (u.days.indexOf(d) < 0) d = u.days[0];
     var day = DAYS[d - 1], us = uState(u.n), prac = unitPractised(u);
     var done = 0;
     UI.TASKS.forEach(function (t) { if (EN.dayState(d).done[t.id]) done++; });
     var lv = EN.levelEstimate();
+    var nxt = null;
+    for (var k = 0; k < UI.TASKS.length; k++) { if (!EN.dayState(d).done[UI.TASKS[k].id]) { nxt = UI.TASKS[k]; break; } }
+    var allDone = EN.daysDone() >= EN.DAYS.length;
 
     var h = '<div class="screen"><div class="home"><div class="home-main">';
-    h += '<div class="hero"><div class="chips" style="margin:0 0 8px"><span class="chip on">' + UI.L('الوحدة ' + u.n + ' من ' + UNITS.length, 'Unit ' + u.n + ' of ' + UNITS.length) + '</span>' +
+
+    /* ---------- today ---------- */
+    h += '<div class="hero today">' +
+      '<div class="chips">' +
+      (allDone ? '<span class="chip on">' + UI.L('المسار كامل ✓', 'Course complete ✓') + '</span>' : '') +
+      '<span class="chip' + (allDone ? '' : ' on') + '">' + UI.L('الوحدة ' + u.n + ' من ' + UNITS.length, 'Unit ' + u.n + ' of ' + UNITS.length) + '</span>' +
       '<span class="chip">' + u.band + '</span>' +
       '<span class="chip">' + UI.L('مستواك: ', 'Level: ') + UI.esc(lv.code) + '</span></div>' +
       (UI.lang === 'en'
         ? '<div class="cando">' + UI.esc(u.canDoEn) + '</div>'
         : '<div class="cando" dir="rtl">' + UI.esc(u.canDoAr) + '</div><div class="candoEn">' + UI.esc(u.canDoEn) + '</div>') +
-      '<div class="dayline">' + UI.L('اليوم ' + d + ' · ' + day.theme, 'Day ' + d + ' · ' + day.themeEn) + '</div>' +
-      (function () {
-        var nx = null;
-        for (var k = 0; k < UI.TASKS.length; k++) { if (!EN.dayState(d).done[UI.TASKS[k].id]) { nx = UI.TASKS[k]; break; } }
-        if (!nx) return '<div class="row" style="margin-top:12px"><span class="chip on">' + UI.L('خلصت مهام اليوم ✓', 'All tasks done today ✓') + '</span></div>';
-        return '<div class="row" style="margin-top:12px"><button class="btn primary" data-open="' + nx.id + '">' +
-          UI.L(done ? 'كمّل: ' : 'ابدأ: ', done ? 'Continue: ' : 'Start: ') + UI.L(nx.ar, nx.en) + ' ›</button></div>';
-      })() +
+      '<div class="dayline">' + (allDone
+        ? UI.L('كل الأيام مفتوحة — ارجع لأي يوم من الشرايط تحت.', 'Every day is open - jump back into any of them below.')
+        : UI.L('اليوم ' + d + ' · ' + day.theme, 'Day ' + d + ' · ' + day.themeEn)) + '</div>' +
+      '<div class="todayfoot">' +
+        (nxt
+          ? '<button class="btn primary" data-open="' + nxt.id + '">' + UI.L(done ? 'كمّل: ' : 'ابدأ: ', done ? 'Continue: ' : 'Start: ') + UI.L(nxt.ar, nxt.en) + ' ›</button>'
+          : '<span class="chip on">' + UI.L('خلصت مهام النهاردة ✓', 'All tasks done today ✓') + '</span>') +
+        '<div class="todaycount"><b>' + done + '</b><span>/ ' + UI.TASKS.length + ' ' + UI.L('مهام النهاردة', 'tasks today') + '</span></div>' +
+      '</div>' +
       '<div class="segbar">' + UI.TASKS.map(function (t) { return '<i class="seg' + (EN.dayState(d).done[t.id] ? ' on' : '') + '"></i>'; }).join('') + '</div>' +
-      '</div>';
+    '</div>';
 
     /* what this unit lets you do, skill by skill */
     if (u.skills) {
@@ -137,7 +146,8 @@
       h += '</div>';
     }
 
-    /* unit strip */
+    /* unit ladder */
+    h += '<div class="sectlabel"><span>' + UI.L('الوحدات', 'Units') + '</span><i>' + UI.L(u.n + ' من ' + UNITS.length, u.n + ' of ' + UNITS.length) + '</i></div>';
     h += '<div class="strip">';
     UNITS.forEach(function (uu) {
       var st = uState(uu.n), cls = 'daychip unitchip';
@@ -150,16 +160,18 @@
     h += '</div>';
 
     /* day chips inside the unit */
+    h += '<div class="sectlabel"><span>' + UI.L('أيام الوحدة ' + u.n, 'Days in unit ' + u.n) + '</span><i>' + prac + ' / ' + u.days.length + ' ' + UI.L('اتمرنت', 'practised') + '</i></div>';
     h += '<div class="strip daysrow">';
     u.days.forEach(function (dn) {
       var st = EN.dayState(dn), cls = 'daychip';
       if (st.completed) cls += ' done';
       if (dn === d) cls += ' now';
-      h += '<button class="' + cls + '" data-day="' + dn + '"><b>' + dn + '</b><small>' + (st.completed ? '✓' : (dayPractised(dn) ? UI.L('اتمرن', 'done') : EN.DAYS[dn - 1].lvl)) + '</small></button>';
+      h += '<button class="' + cls + '" data-day="' + dn + '"><b>' + dn + '</b><small>' + (st.completed ? '✓' : (dayPractised(dn) ? UI.L('اتمرن', 'started') : EN.DAYS[dn - 1].lvl)) + '</small></button>';
     });
     h += '</div>';
 
     /* task cards */
+    h += '<div class="sectlabel"><span>' + UI.L('مهام النهاردة', "Today's tasks") + '</span><i>' + done + ' / ' + UI.TASKS.length + '</i></div>';
     h += '<div class="cards">';
     UI.TASKS.forEach(function (t, i) {
       var isDone = !!EN.dayState(d).done[t.id], tag = '';
@@ -174,23 +186,23 @@
     });
     h += '</div>';
 
-    /* checkpoint card */
-    h += '<div class="panel checkpoint" style="--i:9">' +
+    /* checkpoint card (lives in the side rail, under the level panel) */
+    var ck = '<div class="panel checkpoint" style="--i:9">' +
       '<div class="panelhead"><h2>' + UI.L('الشيك بوينت', 'Checkpoint') + '</h2><span class="sub">Mastery gate</span></div>';
     if (us.passed) {
-      h += '<p class="note">' + UI.L('الوحدة دي خلصت ✓ أحسن نتيجة ' + us.best + '/' + OF + '.', 'Unit cleared ✓ best score ' + us.best + '/' + OF + '.') + '</p>';
-      if (u.n < UNITS.length) h += '<button class="btn primary" data-unit="' + (u.n + 1) + '">' + UI.L('الوحدة اللي بعدها ›', 'Next unit ›') + '</button>';
+      ck += '<p class="note">' + UI.L('الوحدة دي خلصت ✓ أحسن نتيجة ' + us.best + '/' + OF + '.', 'Unit cleared ✓ best score ' + us.best + '/' + OF + '.') + '</p>';
+      if (u.n < UNITS.length) ck += '<button class="btn primary" data-unit="' + (u.n + 1) + '">' + UI.L('الوحدة اللي بعدها ›', 'Next unit ›') + '</button>';
     } else if (prac < u.days.length) {
-      h += '<p class="note">' + UI.L('مقفول لحد ما تتمرن على الأيام الأربعة: ' + prac + '/' + u.days.length + '.', 'Locked until you practise all four days: ' + prac + '/' + u.days.length + '.') + '</p>' +
+      ck += '<p class="note">' + UI.L('مقفول لحد ما تتمرن على الأيام الأربعة: ' + prac + '/' + u.days.length + '.', 'Locked until you practise all four days: ' + prac + '/' + u.days.length + '.') + '</p>' +
         '<p class="note small">' + UI.L('الشرط: تجاوب كل أسئلة الاستماع والمفردات والقراءة والقواعد في كل يوم.', 'Requirement: answer every listening, vocabulary, reading and grammar item in each day.') + '</p>';
     } else {
-      h += '<p class="note">' + UI.L('جاهز. ١٠ أسئلة من الوحدة، لازم ' + PASS + ' صح عشان تعدّي.', 'Ready. Ten items from this unit, ' + PASS + ' correct to pass.') + '</p>' +
+      ck += '<p class="note">' + UI.L('جاهز. ١٠ أسئلة من الوحدة، لازم ' + PASS + ' صح عشان تعدّي.', 'Ready. Ten items from this unit, ' + PASS + ' correct to pass.') + '</p>' +
         (us.attempts ? '<p class="note small">' + UI.L('محاولات: ' + us.attempts + ' · أحسن نتيجة ' + us.best + '/' + OF, 'Attempts: ' + us.attempts + ' · best ' + us.best + '/' + OF) + '</p>' : '') +
         '<button class="btn primary" data-startcheck="1">' + UI.L(us.attempts ? 'أعد المحاولة بأسئلة مختلفة' : 'ابدأ الشيك بوينت', us.attempts ? 'Retry with different items' : 'Start checkpoint') + '</button>';
     }
-    h += '</div>';
+    ck += '</div>';
 
-    h += '</div><aside class="home-side">' + UI.progressPanel() + '</aside></div></div>';
+    h += '</div><aside class="home-side">' + UI.progressPanel() + ck + '</aside></div></div>';
     return h;
   };
 
