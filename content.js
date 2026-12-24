@@ -88,7 +88,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   listen: {
     title: "Dates and numbers",
     note: "الأرقام أصعب حاجة في الاستماع. اسمع مرتين وانت بتكتب اللي تسمعه.",
-    text: "My phone number is zero one zero, one eight three, two two four one. I was born on the twenty-fifth of August. My last project started on the third of March and finished in June. The interview is on Sunday at ten thirty in the morning."
+    text: "My phone number is zero one zero, two three four five, six seven eight nine. I was born on the twenty-fifth of August. My last project started on the third of March and finished in June. The interview is on Sunday at ten thirty in the morning."
   },
   shadow: [
     "The interview is on Sunday at ten thirty.",
@@ -112,7 +112,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   ],
   read: {
     title: "A phone call about an interview",
-    text: "Hello, this is Nadia from the HR office. I am calling about your interview. It is on Tuesday, the ninth of December, at nine fifteen in the morning. Please arrive ten minutes early and bring your national ID and a copy of your CV. If you cannot come, call me on zero one two, two four five, seven seven zero one.",
+    text: "Hello, this is Nadia from the HR office. I am calling about your interview. It is on Tuesday, the ninth of December, at nine fifteen in the morning. Please arrive ten minutes early and bring your national ID and a copy of your CV. If you cannot come, call me on zero one two, three four five six, seven eight nine zero.",
     qs: [
       { q: "What time is the interview?", o: ["Nine fifteen", "Nine fifty", "Ten fifteen"], a: 0 },
       { q: "What should he bring?", o: ["A laptop", "His national ID and CV", "A photo"], a: 1 },
@@ -427,7 +427,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   d: 11, lvl: "A2.1", theme: "تسأل أسئلة", themeEn: "Asking questions",
   listen: {
     title: "Questions in a meeting",
-    note: "في السؤال الصوت بيرتفع في الآخر. اسمع اللحن مش الكلمات بس.",
+    note: "الأسئلة اللي بتبدأ بـ yes/no الصوت بيرتفع في آخرها، وأسئلة wh- زي اللي في النص ده الصوت بينزل في الآخر. اسمع اللحن مش الكلمات بس.",
     text: "Sorry, I have a few questions. When do we need this finished? Who is checking the drawings? What happens if the client changes the plan? And how much time do we have for testing? I want to be clear before I start, so I do not build the wrong thing."
   },
   shadow: [
@@ -560,7 +560,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     "The problem was simple.",
     "It took me about two weeks.",
     "Now they check one screen.",
-    "It took me about two weeks to finish it."
+    "The report that took an hour takes two minutes."
   ],
   chunks: [
     { en: "The problem was ...", ar: "المشكلة كانت ...", ex: "The problem was simple." },
@@ -1004,7 +1004,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     { en: "mumble", ar: "يتكلم بغير وضوح", ex: "He mumbled the number." },
     { en: "accent", ar: "لكنة", ex: "She has a British accent." },
     { en: "pace", ar: "سرعة الكلام", ex: "Try to match his pace." },
-    { en: "intonation", ar: "نغمة الصوت", ex: "Questions go up at the end." }
+    { en: "intonation", ar: "نغمة الصوت", ex: "Yes/no questions usually go up at the end." }
   ],
   read: {
     title: "Why fast English sounds like one word",
@@ -1242,7 +1242,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   d: 30, lvl: "B2.1", theme: "المراجعة النهائية: الانترفيو كامل", themeEn: "Final review: the full interview",
   listen: {
     title: "A complete interview answer",
-    note: "آخر نص. اسمعه كامل من غير نص، وبعدين قول نسختك.",
+    note: "ده نص طويل شوية. اسمعه كامل من غير نص، وبعدين قول نسختك.",
     text: "Thank you for the question. I am an engineering graduate with two years of hands-on software experience and a strong interest in electrical design. I have built systems end to end, so I understand how details become a working product. I have also trained in lighting design and BIM, and I am studying for my next certificate now. What I bring is speed of learning and the habit of finishing. I would like to grow here for at least three years, and take more responsibility each year."
   },
   shadow: [
@@ -1489,7 +1489,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
   d: 36, lvl: "B2.2", theme: "الرأي المتوازن والتحفظ اللغوي", themeEn: "Nuanced opinions and hedging",
   listen: {
     title: "A balanced opinion",
-    note: "C1: لاحظ الكلمات اللي بتخفف الحكم: tends to, arguably, to some extent.",
+    note: "B2: لاحظ الكلمات اللي بتخفف الحكم: tends to, arguably, to some extent.",
     text: "I would argue that automation tends to remove the boring parts of the job before it removes the interesting ones. That said, the transition is uneven: a company with good documentation absorbs it quickly, whereas one without any tends to struggle for a year or more. To some extent this is a management problem rather than a technology problem. On balance, I think the engineers who write clearly will be the last to be replaced."
   },
   qs: [{ q: "What does he say automation removes first?", o: ["The boring parts", "The interesting parts", "The whole job"], a: 0 },
@@ -1619,7 +1619,7 @@ window.COURSE_DAYS = (window.COURSE_DAYS || []).concat([
     { en: "You are right that ...", ar: "معاك حق إن ...", ex: "You are right that I am early in my career." },
     { en: "What I do have is ...", ar: "اللي عندي فعلًا هو ...", ex: "What I do have is delivery experience." },
     { en: "If your concern is ..., ...", ar: "لو قلقك هو ...، ...", ex: "If your concern is the language, I am working on it daily." },
-    { en: "If I don't hit them, you have lost nothing.", ar: "لو محققتهمش، مش هتخسر حاجة.", ex: "If I don't hit them, you have lost three months." },
+    { en: "If I don't hit them, you have lost three months.", ar: "لو محققتهمش، هتكون خسرت ٣ شهور.", ex: "If I don't hit them, you have lost three months." },
     { en: "That is a fair objection.", ar: "ده اعتراض منطقي.", ex: "That is a fair objection, and here is my answer." }
   ],
   speak: { en: "Handle the objection: you are too junior for this role. Concede, reframe, and offer a low-risk way to prove it.", ar: "اتعامل مع الاعتراض: انت صغير على الوظيفة دي. اعترف، أعِد الصياغة، واقترح طريقة منخفضة المخاطرة. ٩٠ ثانية.", sec: 90 },

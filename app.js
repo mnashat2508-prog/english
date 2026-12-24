@@ -338,7 +338,7 @@
     try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
     EN.state.lang = l; EN.save();
   };
-  UI.PINTRO_EN = 'A real placement check: 24 questions across four skills - grammar, vocabulary, reading and listening. It starts easy and gets harder. Take your time; mistakes cost nothing.';
+  UI.PINTRO_EN = 'A real placement check: reading and listening sections that get harder as you answer correctly. About 22 minutes. Take your time; mistakes cost nothing.';
   UI.skillName = function (n) {
     var m = { 'الاستماع': 'Listening', 'المفردات': 'Vocabulary', 'القراءة': 'Reading', 'القواعد': 'Grammar' };
     return UI.lang === 'en' ? (m[n] || n) : n;
@@ -614,7 +614,7 @@
       ['الموقع ده إيه؟', 'تمرين إنجليزي يومي لمهندس شغال: استماع، ترديد، جمل جاهزة، كلام بمؤقت، مصطلحات مجالك، قراءة، قواعد، مراجعة، وكتابة. مش كورس كامل — ده تدريب قصير كل يوم.'],
       ['اليوم = ٩ مهام', 'كل يوم فيه ٩ مهام صغيرة، كل واحدة ٣–٥ دقايق. مش لازم تحلها كلها صح؛ المهم تسمع وتتكلم كل يوم.'],
       ['الوحدة = ٤ أيام + شيك بوينت', 'كل ٤ أيام بيكمّلوا وحدة، وفي آخرها شيك بوينت ١٠ أسئلة من الأربعة أيام. لو عدّيت ٨ صح، بتفتح الوحدة اللي بعدها.'],
-      ['اختبار المستوى', '٢٤ سؤال على القواعد والمفردات والقراءة والاستماع، حوالي ١٢ دقيقة، وبيحدد تبدأ من أنهي يوم. مفيش عقاب على الغلط، ومفيش وقت ضاغط.'],
+      ['اختبار المستوى', 'قسمين: قراءة واستماع، والأسئلة بتصعب كل ما تجاوب صح. حوالي ٢٢ دقيقة، وبيحدد تبدأ من أنهي يوم. مفيش عقاب على الغلط.'],
       ['بعد الاختبار', 'هتشوف مستواك، وبتقدر تعمل إيه ولسه محتاج إيه، وهتبدأ من اليوم المناسب ليك. وبعد كده الموقع بيقيس تقدمك من إجاباتك اليومية لوحده.']
     ];
     var h = '<div class="screen"><div class="panel" style="--i:0">' +
