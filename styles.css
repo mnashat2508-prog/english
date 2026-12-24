@@ -676,3 +676,85 @@ h1,h2,h3,.b1,.card .t,.cando{letter-spacing:-.012em}
 @media (min-width: 1000px){
   [dir="ltr"] .strip,[dir="rtl"] .strip{-webkit-mask-image:none;mask-image:none}
 }
+
+/* ============ day explanation ============ */
+.explaincard{
+  background:linear-gradient(160deg,#152a45,#0d1b2d);
+  border-color:#2b4a72;text-align:start;
+}
+.explaincard .ico{background:linear-gradient(150deg,#1d3b60,#122a45);border:1px solid #2f5b8c}
+.explaincard .t{color:#cfe3ff}
+
+.xswitch{
+  display:flex;gap:6px;margin:12px 0 4px;padding:5px;border-radius:16px;
+  background:var(--surface2);border:1px solid var(--line);
+}
+.xsw{
+  flex:1;padding:9px 10px;border-radius:12px;border:1px solid transparent;background:transparent;
+  color:var(--dim);font-size:13px;font-weight:700;cursor:pointer;transition:background .25s,color .25s,border-color .25s;
+}
+.xsw.on{background:linear-gradient(160deg,#17304f,#102340);color:var(--txt);border-color:var(--line2)}
+
+.xgram .xtitle{font-size:16px;font-weight:700;margin:2px 0 6px;color:#cfe3ff}
+.xpara{font-size:14px;line-height:1.9;color:#dbe5f6;margin:6px 0}
+.xlist{margin:8px 0 4px;padding-inline-start:18px;font-size:14px;line-height:1.9;color:#dbe5f6}
+.xlist li{margin:6px 0}
+.xlist li::marker{color:var(--mint)}
+.en-in{
+  font-family:"Segoe UI",-apple-system,Tahoma,sans-serif;font-weight:600;color:#fff;
+  background:rgba(79,140,255,.14);border-radius:6px;padding:1px 5px;white-space:nowrap;display:inline-block;
+  unicode-bidi:isolate;
+}
+.xtablewrap{overflow-x:auto;margin:10px 0 4px;border-radius:12px;border:1px solid var(--line)}
+.xtable{border-collapse:collapse;width:100%;font-size:13.5px;min-width:280px}
+.xtable th,.xtable td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.xtable th{background:#0f1d31;color:var(--dim);font-weight:700;font-size:12px;letter-spacing:.3px}
+.xtable td{color:#e7eefc}
+.xtable tr:last-child td{border-bottom:0}
+.xexs{margin-top:10px;display:grid;gap:8px}
+.xex{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#0c1626}
+.xex .xe{font-size:14px;font-weight:700;color:#fff;text-align:left}
+.xex .xa{font-size:13px;color:var(--mint);margin-top:2px}
+.xtrap{
+  margin-top:12px;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.85;
+  background:rgba(255,190,77,.08);border:1px solid rgba(255,190,77,.28);color:#ffe6b8;
+}
+.xtrap b{color:var(--amber)}
+
+.xitem{border-top:1px solid var(--line);padding:12px 0}
+.xitem:first-of-type{border-top:0}
+.xhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.xhead .xw{font-weight:700;font-size:15.5px;color:#fff;direction:ltr}
+.xhead .xm{font-size:14px;color:var(--mint)}
+.xrow{display:flex;gap:8px;margin-top:6px;font-size:13.5px;line-height:1.8;align-items:baseline}
+.xrow .xk{
+  flex:0 0 auto;font-size:11px;font-weight:700;color:var(--dim);
+  border:1px solid var(--line2);border-radius:999px;padding:1px 8px;
+}
+.xrow .xv{flex:1;color:#dbe5f6}
+.xwr{margin-top:8px;display:grid;gap:5px}
+.xwrong,.xright{
+  display:flex;gap:8px;font-size:13.5px;border-radius:10px;padding:6px 10px;direction:ltr;text-align:left;
+}
+.xwrong{background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.28);color:#ffc9c9}
+.xwrong span{color:var(--red);font-weight:700}
+.xright{background:rgba(61,220,151,.09);border:1px solid rgba(61,220,151,.28);color:#c7f5e0}
+.xright span{color:var(--mint);font-weight:700}
+
+.xpoint{border-top:1px solid var(--line);padding:11px 0}
+.xpoint:first-of-type{border-top:0}
+.xpt{font-size:14px;line-height:1.9;color:#dbe5f6}
+.xpe{font-size:13.5px;color:#9fc0e8;margin-top:4px;direction:ltr;text-align:left}
+
+.xvideo .vidbox{
+  border:1px dashed var(--line2);border-radius:16px;background:#0b1524;
+  padding:26px 14px;text-align:center;margin-top:6px;
+}
+.xvideo .vidplay{
+  width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(150deg,#1a3350,#101f33);border:1px solid var(--line2);color:#9fc0e8;font-size:20px;
+}
+.xvideo .vidt{font-size:14px;font-weight:700;color:#dbe5f6}
+.xvideo .vids{font-size:12px;color:var(--amber);margin-top:3px}
+.vidwrap{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.vidwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

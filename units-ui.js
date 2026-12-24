@@ -170,6 +170,15 @@
     });
     h += '</div>';
 
+    /* day explanation card */
+    h += '<div class="sectlabel"><span>' + UI.L('الشرح', 'Explanation') + '</span><i>' + UI.L('اقرا قبل ما تتمرن', 'read before you practise') + '</i></div>';
+    h += '<button class="card explaincard" data-explain="read" style="--i:0">' +
+      '<span class="ico">📘</span>' +
+      '<span class="body"><span class="t">' + UI.L('شرح اليوم ' + d + ' مكتوب', 'Day ' + d + ' written explanation') + '</span>' +
+      '<span class="l">' + UI.L('القاعدة، والكلمات والجمل الجاهزة، والنطق — بأمثلة وشرح عربي', 'The rule, the words and chunks, and the sounds - explained in Arabic with examples') + '</span>' +
+      '<span class="meta"><span class="tag">' + UI.L('مكتوب + فيديو', 'text + video') + '</span></span></span>' +
+      '<span class="state">›</span></button>';
+
     /* task cards */
     h += '<div class="sectlabel"><span>' + UI.L('مهام النهاردة', "Today's tasks") + '</span><i>' + done + ' / ' + UI.TASKS.length + '</i></div>';
     h += '<div class="cards">';

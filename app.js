@@ -879,7 +879,8 @@
         '<button class="btn small ghost" data-stop="1">' + UI.L('⏸ وقف','⏸ Stop') + '</button></div>' +
         '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-toggle="listenText">' + UI.L('👁 شوف النص','👁 Transcript') + '</button></div>' +
         '<div class="listenText" id="listenText"><strong>' + UI.esc(day.listen.title) + '</strong><br>' + UI.esc(day.listen.text) + '</div>' +
-        '<div class="note small" style="margin-top:10px">' + UI.L('اسمع الأول من غير نص. جاوب، وبعدين افتح النص وقارن. الهدف ٣ مرات سماع.','Listen first without the text. Answer, then open the transcript and compare. Three listens is the target.') + '</div></div>';
+        '<div class="note small" style="margin-top:10px">' + UI.L('اسمع الأول من غير نص. جاوب، وبعدين افتح النص وقارن. الهدف ٣ مرات سماع.','Listen first without the text. Answer, then open the transcript and compare. Three listens is the target.') + '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn small ghost" data-explain="read">' + UI.L('📘 نقاط الاستماع', '📘 Listening notes') + '</button></div></div>';
       h += '<div class="panel" style="--i:2"><div class="qline">' + UI.L('أسئلة الاستماع','Listening questions') + ' ' + scoreLine('listen', d) + '</div>' +
         '<div class="quiz" data-sec="listen">' + UI.quizHtml('listen', day.listen.qs || [], d) + '</div></div>';
     }
@@ -891,6 +892,7 @@
           '<button class="btn small" data-rec="1">' + UI.L('🎙️ سجّل','🎙️ Record') + '</button></div><audio controls preload="none"></audio></div>';
       });
       h += '<div class="shadow-item"><div class="note">' + UI.L('أصوات: اسمع الفرق بين الكلمتين، وقولهم ورا بعض. ده اللي بيخلي نطقك مفهوم مش غريب.', 'Sounds: hear the difference between the two words, then say them back to back. This is what makes your pronunciation clear.') + '</div>' + pronHtml(day.d) + '</div>';
+      h += '<div class="row" style="margin-top:10px"><button class="btn small ghost" data-explain="read">' + UI.L('📘 نقاط النطق بالتفصيل', '📘 The pronunciation notes') + '</button></div>';
       h += '</div>';
     }
     if (id === 'chunks') {
@@ -922,6 +924,7 @@
         h += '<div class="vocab"><div class="row" style="justify-content:space-between"><span class="w">' + UI.esc(v.en) + '</span>' + UI.sayBtn(v.en, '▶', 0.95, 'small ghost') + '</div>' +
           '<div class="ar" dir="rtl">' + UI.esc(v.ar) + '</div><div class="ex">' + UI.esc(v.ex) + '</div></div>';
       });
+      h += '<div class="row" style="margin-top:10px"><button class="btn small ghost" data-explain="read">' + UI.L('📘 كل كلمة: امتى تستخدمها والغلط الشائع', '📘 Every word: when to use it, and the common slip') + '</button></div>';
       h += '</div>';
       h += '<div class="panel" style="--i:2"><div class="qline">' + UI.L('اختبار المفردات','Vocabulary check') + ' ' + scoreLine('vocab', d) + '</div>' +
         '<div class="quiz" data-sec="vocab">' + UI.quizHtml('vocab', EN.vocabQs(day), d) + '</div></div>';
@@ -933,7 +936,15 @@
         '<div class="quiz" data-sec="read">' + UI.quizHtml('read', day.read.qs || [], d) + '</div></div>';
     }
     if (id === 'quiz') {
-      h += '<div class="panel" style="--i:1"><div class="note">' + UI.L('قواعد ومصطلحات من النهاردة. الاختبار ده هو اللي بيحسب جزء القواعد في مستواك.', UI.INSTR.quiz) + '</div>' +
+      var xg = (UI.explainFor ? UI.explainFor(d) : null);
+      if (xg && xg.gram) {
+        h += '<div class="panel xrule" style="--i:1"><div class="panelhead"><h2>' + UI.L('القاعدة قبل الاختبار', 'The rule first') + '</h2><span class="sub">Rule</span></div>' +
+          (xg.gram.title ? '<div class="xtitle" dir="rtl">' + UI.xfmt(xg.gram.title) + '</div>' : '') +
+          (xg.gram.intro ? '<p class="xpara" dir="rtl">' + UI.xfmt(xg.gram.intro) + '</p>' : '') +
+          ((xg.gram.rules || []).length ? '<ul class="xlist" dir="rtl">' + xg.gram.rules.slice(0, 4).map(function (r) { return '<li>' + UI.xfmt(r) + '</li>'; }).join('') + '</ul>' : '') +
+          '<button class="btn small ghost" data-explain="read">' + UI.L('📘 الشرح كامل', '📘 Full explanation') + '</button></div>';
+      }
+      h += '<div class="panel" style="--i:2"><div class="note">' + UI.L('قواعد ومصطلحات من النهاردة. الاختبار ده هو اللي بيحسب جزء القواعد في مستواك.', UI.INSTR.quiz) + '</div>' +
         '<div class="qline">' + UI.L('النتيجة','Score') + ' ' + scoreLine('quiz', d) + '</div>' +
         '<div class="quiz" data-sec="quiz">' + UI.quizHtml('quiz', day.quiz || [], d) + '</div></div>';
     }
@@ -976,6 +987,7 @@
     else if (v.screen === 'checkpoint' && UI.checkpointHtml) app.innerHTML = UI.checkpointHtml();
     else if (v.screen === 'chkresult' && UI.chkResultHtml) app.innerHTML = UI.chkResultHtml();
     else if (v.screen === 'result') app.innerHTML = UI.resultHtml();
+    else if (v.screen === 'explain' && UI.explainHtml) app.innerHTML = UI.explainHtml();
     else if (v.screen === 'task') app.innerHTML = taskHtml(v.task || 'listen');
     else app.innerHTML = UI.homeHtml();
     UI.wireProgress();
